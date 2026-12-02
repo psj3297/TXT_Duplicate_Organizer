@@ -65,13 +65,19 @@ def main():
     proc = psutil.Process()
     io0 = proc.io_counters(); cpu0 = proc.cpu_times()
     start = time.perf_counter()
+    last_progress = [start, None]
+    def progress(info):
+        now=time.perf_counter()
+        if args.count>=1000000 and (now-last_progress[0]>5 or info['stage']!=last_progress[1]):
+            print(json.dumps({'stage':info['stage'],'done':info['done'],'total':info['stage_total'],'elapsed':info['elapsed']},ensure_ascii=True),file=sys.stderr,flush=True)
+            last_progress[:]=[now,info['stage']]
     if args.version == 'v1':
         rows, total, _ = legacy().scan_duplicates([str(root)])
         result = {'total': total, 'rows': len(rows), 'exact_files': sum(r.kind == '내용 100% 동일' for r in rows)}
     else:
         from organizer_v2.engine import Engine, Options
         engine = Engine(ROOT / '.bench-data' / f'cache-{args.count}-{args.mode}{args.cache_tag}.db',
-                        Options(mode=args.mode, workers=args.workers))
+                        Options(mode=args.mode, workers=args.workers),progress=progress)
         result = engine.scan([str(root)])
         result['exact_files'] = engine.db.execute("SELECT COUNT(*) FROM members JOIN groups USING(gid) WHERE kind='exact'").fetchone()[0]
         engine.close()

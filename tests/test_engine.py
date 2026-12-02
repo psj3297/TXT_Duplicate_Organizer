@@ -230,3 +230,16 @@ def test_keeper_name_length_ignores_parent_folder(lab):
     a=put(lab,'long-parent-folder/x.txt','same');put(lab,'a/long-file-name.txt','same')
     e=scan(lab);e.auto_select('short')
     assert e.db.execute('SELECT path FROM files WHERE id NOT IN (SELECT fid FROM selected)').fetchone()[0]==str(a);e.close()
+
+def test_com_callback_veto_blocks_real_operation(lab):
+    if os.name!='nt':pytest.skip('Windows COM integration')
+    from organizer_v2.recycle_backend import StrictRecycleSink
+    from organizer_v2.safety import recycle
+    from win32com.server.exception import COMException
+    path=put(lab,'generated-veto.txt','keep me')
+    sink=StrictRecycleSink(str(path))
+    with pytest.raises(COMException):sink.PreDeleteItem(0,None)
+    original=StrictRecycleSink.PreDeleteItem
+    with patch.object(StrictRecycleSink,'PreDeleteItem',lambda self,flags,item:original(self,0,item)):
+        with pytest.raises(Exception):recycle(str(path))
+    assert path.read_text(encoding='utf-8')=='keep me'

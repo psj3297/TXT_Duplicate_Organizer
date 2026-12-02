@@ -10,12 +10,12 @@ def recycle(path):
     if os.name != 'nt':
         raise OSError('이 배포본의 안전한 휴지통 기능은 Windows 11 전용입니다.')
     import win32file
-    from send2trash.win.modern import send2trash
+    from .recycle_backend import recycle_only
     drive = win32file.GetVolumePathName(os.path.abspath(path))
     if win32file.GetDriveType(drive) != 3:
         raise OSError('휴지통 보장을 위해 고정 로컬 드라이브만 지원합니다.')
-    # Import modern explicitly: never fall back to SHFileOperation or permanent deletion.
-    send2trash(path)
+    # Never fall back to SHFileOperation or permanent deletion.
+    recycle_only(path)
     if os.path.exists(path):
         raise OSError('휴지통 이동 결과를 확인할 수 없습니다.')
 

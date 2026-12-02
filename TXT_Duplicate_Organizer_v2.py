@@ -24,7 +24,8 @@ def main():
             ready = time.perf_counter()-started
             from organizer_v2.engine import Engine
             from organizer_v2.safety import Deleter
-            from send2trash.win.modern import send2trash
+            from organizer_v2.recycle_backend import StrictRecycleSink
+            from win32com.server.exception import COMException
             import tempfile
             import win32file
             folder = Path(tempfile.mkdtemp(prefix='smoke-',dir=data_dir()))
@@ -32,6 +33,9 @@ def main():
             content = '생성한 소설 테스트입니다.\n둘째 줄입니다.\n'
             for name,encoding in [('a.txt','utf-8'),('b.txt','utf-8'),('c.txt','cp949')]:
                 (source/name).write_bytes(content.encode(encoding))
+            try: StrictRecycleSink(str(source/'a.txt')).PreDeleteItem(0,None)
+            except COMException: veto = True
+            else: raise RuntimeError('Recycle-only veto failed')
             engine = Engine(folder/'cache.db')
             try:
                 result = engine.scan([str(source)])
@@ -40,7 +44,7 @@ def main():
                 assert deletion['validated']==1
                 assert win32file.GetVolumePathName(str(source))
             finally: engine.close()
-            Path(args.smoke_test).write_text(json.dumps({'version':'2.0.0','tk':root.tk.call('info','patchlevel'),'ready_seconds':ready,'frozen':bool(getattr(sys,'frozen',False)),'scan':result,'dry_run':deletion,'recycle_backend_import':True}),encoding='utf-8')
+            Path(args.smoke_test).write_text(json.dumps({'version':'2.0.0','tk':root.tk.call('info','patchlevel'),'ready_seconds':ready,'frozen':bool(getattr(sys,'frozen',False)),'scan':result,'dry_run':deletion,'recycle_backend_import':True,'recycle_veto':veto}),encoding='utf-8')
             app.close()
         root.after(700,finish)
     try: root.mainloop()

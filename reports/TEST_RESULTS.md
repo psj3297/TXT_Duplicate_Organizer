@@ -4,7 +4,7 @@ Windows 11 Home 10.0.26300, Python 3.13.3, Tcl/Tk 8.6.15, 로컬 NTFS/NVMe에서
 
 ## 자동 회귀 테스트
 
-최종 pytest **39개 통과, 실패 0, 오류 0, 건너뜀 0**. 상세 시간은 `test_summary.json`에 기록했다. 테스트 원시 XML은 개인 로컬 경로를 포함하여 Git에서 제외한다.
+최종 pytest **40개 통과, 실패 0, 오류 0, 건너뜀 0**. 실행 시간은 `test_summary.json`에 기록했다. 테스트 원시 XML은 개인 로컬 경로를 포함하여 Git에서 제외한다.
 
 | 검증 영역 | 실제 수행 내용 |
 |---|---|
@@ -29,6 +29,8 @@ Windows 11 Home 10.0.26300, Python 3.13.3, Tcl/Tk 8.6.15, 로컬 NTFS/NVMe에서
 `tools/recycle_roundtrip.py`로 UUID가 붙은 생성 파일 두 개를 검사하고 하나를 Windows modern 휴지통 API로 이동했다. 휴지통 항목의 원래 디렉터리와 UUID를 확인해 해당 항목에만 복원 명령을 실행했고, 원래 경로의 전체 바이트가 일치함을 확인했다. `recycle_result.json`에 성공 결과가 있다. 초기 API 호출 오류는 파일을 보존한 채 실패했고 수정 후 왕복 검증을 통과했다.
 
 ## EXE
+
+Windows COM 삭제 콜백에서 휴지통 플래그를 제거한 상황도 실제 IFileOperation 호출로 재현했다. COM 예외로 작업이 취소되고 생성 파일이 원래 위치에 남아 있음을 확인했다. 단순 정수 반환에 의존하지 않는 별도 콜백을 사용한다. [Windows PreDeleteItem 계약](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ifileoperationprogresssink-predeleteitem), [RecycleOnDelete 플래그](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ifileoperation-setoperationflags).
 
 PyInstaller onefile/windowed, 관리자 권한 요구 없음, longPathAware manifest, UPX 미사용. `release_check.json`은 실제 EXE 3회 실행/정상 종료와 크기·SHA-256·시작 시간 기록이다. 최종 smoke test는 숨겨진 Tk 창뿐 아니라 묶인 엔진으로 생성된 UTF-8/CP949 파일을 검사하고 Dry-run 및 modern 휴지통 백엔드 import도 확인한다. 실행 이후 남은 프로세스 유무도 확인한다.
 
