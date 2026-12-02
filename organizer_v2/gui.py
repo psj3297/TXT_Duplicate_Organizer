@@ -307,8 +307,19 @@ class App:
         menu.add_command(label='위치 열기',command=lambda:subprocess.Popen(['explorer.exe','/select,',self.rows[iid]['path']]))
         menu.add_command(label='경로 복사',command=lambda:(self.root.clipboard_clear(),self.root.clipboard_append(self.rows[iid]['path'])))
         menu.add_command(label='내용 비교',command=self.show_preview)
+        menu.add_separator()
+        for label,value in [('그룹 선택',True),('그룹 선택 해제',False),('그룹 선택 반전',None)]:
+            menu.add_command(label=label,command=lambda v=value:self.group_selection(self.rows[iid]['gid'],v))
         try: menu.tk_popup(event.x_root,event.y_root)
         finally: menu.grab_release()
+
+    def group_selection(self,gid,value):
+        def work():
+            with connect(self.database) as db:
+                for row in db.execute('SELECT fid,EXISTS(SELECT 1 FROM selected s WHERE s.fid=m.fid) checked FROM members m WHERE gid=?',(gid,)):
+                    target = not row['checked'] if value is None else value
+                    db.execute('INSERT OR IGNORE INTO selected VALUES(?)' if target else 'DELETE FROM selected WHERE fid=?',(row['fid'],))
+        self.task(work,lambda _:self.load_page())
 
     def show_preview(self):
         selected = [self.rows[i] for i in self.tree.selection() if i in self.rows]
@@ -337,10 +348,17 @@ class App:
 
     def delete(self,dry):
         kind,query = self.criteria()
-        with connect(self.database) as db:
-            selected = db.execute('SELECT COUNT(*) FROM selected').fetchone()[0]
-            hidden = db.execute('SELECT COUNT(*) FROM selected s WHERE NOT EXISTS(SELECT 1 FROM members m JOIN groups g USING(gid) JOIN files f ON f.id=m.fid WHERE '+self.condition()+' AND f.id=s.fid)',(kind,kind,query)).fetchone()[0]
-            similar = db.execute("SELECT COUNT(*) FROM selected s WHERE NOT EXISTS(SELECT 1 FROM members m JOIN groups g USING(gid) WHERE m.fid=s.fid AND g.kind='exact')").fetchone()[0]
+        self.control = Control()
+        def plan():
+            with connect(self.database) as db:
+                db.set_progress_handler(lambda:int(self.control.cancelled.is_set()),1000)
+                selected = db.execute('SELECT COUNT(*) FROM selected').fetchone()[0]
+                hidden = db.execute('SELECT COUNT(*) FROM selected s WHERE NOT EXISTS(SELECT 1 FROM members m JOIN groups g USING(gid) JOIN files f ON f.id=m.fid WHERE '+self.condition()+' AND f.id=s.fid)',(kind,kind,query)).fetchone()[0]
+                similar = db.execute("SELECT COUNT(*) FROM selected s WHERE NOT EXISTS(SELECT 1 FROM members m JOIN groups g USING(gid) WHERE m.fid=s.fid AND g.kind='exact')").fetchone()[0]
+                return selected,hidden,similar
+        self.task(plan,lambda counts:self.confirm_delete(dry,*counts))
+
+    def confirm_delete(self,dry,selected,hidden,similar):
         if not selected: return
         reviewed = False
         if similar:

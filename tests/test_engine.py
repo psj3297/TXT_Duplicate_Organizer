@@ -225,3 +225,8 @@ def test_single_exact_class_skips_redundant_name_pairs(lab):
     assert len(groups(e,'exact'))==1
     assert not e.db.execute("SELECT 1 FROM cache WHERE kind='norm'").fetchone()
     assert not groups(e,'name');e.close()
+
+def test_keeper_name_length_ignores_parent_folder(lab):
+    a=put(lab,'long-parent-folder/x.txt','same');put(lab,'a/long-file-name.txt','same')
+    e=scan(lab);e.auto_select('short')
+    assert e.db.execute('SELECT path FROM files WHERE id NOT IN (SELECT fid FROM selected)').fetchone()[0]==str(a);e.close()

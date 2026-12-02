@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
+from collections import deque
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -28,13 +30,19 @@ def generate(n):
     if shards:
         last = sorted(shards[-1].glob('*.txt'))
         if last: start_index = int(last[-1].stem.split()[1][:-1]) + 1
-    for i in range(start_index,n):
-        folder = root / f'{i // 1000:05}'
-        if i % 1000 == 0 or not folder.exists(): folder.mkdir(exist_ok=True)
-        identity = i // 2 if i % 10 < 8 else n + i
-        seed = f'작품 {identity:010}의 이야기입니다.\n'.encode()
-        content = (seed * 30)[:128 + identity % 1024]
-        (folder / f'소설 {i:010}권.txt').write_bytes(content)
+    def shard(begin):
+        folder = root / f'{begin // 1000:05}';folder.mkdir(exist_ok=True)
+        for i in range(max(begin,start_index),min(begin+1000,n)):
+            identity = i // 2 if i % 10 < 8 else n + i
+            seed = f'작품 {identity:010}의 이야기입니다.\n'.encode()
+            content = (seed * 30)[:128 + identity % 1024]
+            (folder / f'소설 {i:010}권.txt').write_bytes(content)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        pending=deque()
+        for begin in range(start_index//1000*1000,n,1000):
+            pending.append(pool.submit(shard,begin))
+            if len(pending)>=16:pending.popleft().result()
+        while pending:pending.popleft().result()
     meta = {'files': n, 'generation_seconds': time.time()-root.stat().st_ctime if start_index else time.perf_counter() - start,
             'generation_resumed':bool(start_index),
             'expected_exact_files': n // 10 * 8, 'expected_exact_groups': n // 10 * 4}

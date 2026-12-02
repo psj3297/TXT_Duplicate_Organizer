@@ -203,6 +203,7 @@ class Engine:
                     file.rename(str(file) + suffix)
             self.db = sqlite3.connect(self.path); self.recovered = True
         self.db.row_factory = sqlite3.Row
+        self.db.create_function('basename_length',1,lambda path:len(os.path.basename(path)))
         self.db.execute('PRAGMA journal_mode=WAL'); self.db.execute('PRAGMA synchronous=FULL')
         self.db.execute('PRAGMA cache_size=-16384'); self.db.execute('PRAGMA temp_store=FILE')
         version = self.db.execute('PRAGMA user_version').fetchone()[0]
@@ -434,7 +435,7 @@ class Engine:
     def auto_select(self, rule='path'):
         self.db.execute('DELETE FROM selected')
         ordering = {'path':'f.path','large':'f.size DESC,f.path','new':'f.mtime DESC,f.path',
-                    'old':'f.mtime,f.path','short':'length(f.path),f.path','long':'length(f.path) DESC,f.path'}[rule]
+                    'old':'f.mtime,f.path','short':'basename_length(f.path),f.path','long':'basename_length(f.path) DESC,f.path'}[rule]
         self.db.execute(f'''INSERT OR IGNORE INTO selected SELECT fid FROM
           (SELECT m.fid, ROW_NUMBER() OVER(PARTITION BY m.gid ORDER BY {ordering}) AS n
            FROM members m JOIN groups g USING(gid) JOIN files f ON f.id=m.fid
