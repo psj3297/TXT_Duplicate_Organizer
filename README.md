@@ -1,6 +1,8 @@
-# TXT 파일 중복 정리기 Pro v2.0.0
+# TXT 파일 중복 정리기 Pro v2.0.1
 
-Windows 11 / Python 3.13 / Tkinter. 기존 `TXT파일중복정리기.py`는 그대로 보존하며 새 프로그램은 `TXT_Duplicate_Organizer_v2.py`에서 시작합니다. 배포물은 날짜별 `dist-v2` 폴더의 **TXT_Duplicate_Organizer_v2.0.0.exe** 하나입니다.
+v2.0.1은 기존 검사·삭제 정책을 유지하는 성능 패치입니다. **개발 환경 폴더 제외**를 켜면 `.venv`, `venv`, `.git`, `site-packages`, `node_modules`, `build`, `dist` 하위 폴더를 건너뜁니다. 같은 범위로 다시 비교하려면 이 설정을 해제하세요. v2.0.1의 Onefile 빌드에는 Rust MSVC 툴체인과 Windows C++ Build Tools가 필요합니다. 최종 EXE에는 표본 비교 모듈이 포함되므로 실행 PC에는 Rust가 필요하지 않습니다. [v2.0.1 성능 보고서](reports/V201_PERFORMANCE.md)
+
+Windows 11 / Python 3.13 / Tkinter. 기존 `TXT파일중복정리기.py`는 그대로 보존하며 프로그램은 `TXT_Duplicate_Organizer_v2.py`에서 시작합니다. 배포물은 날짜별 `dist-v2` 폴더의 **TXT_Duplicate_Organizer_v2.0.1.exe** 하나입니다.
 
 ## 사용
 

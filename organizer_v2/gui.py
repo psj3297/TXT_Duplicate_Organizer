@@ -13,6 +13,7 @@ import time
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from .engine import Engine, Options, Control, Cancelled, encodings
+from . import __version__
 from .safety import Deleter
 from .storage import data_dir, load_settings, save_settings
 from .calibrate import calibrate
@@ -53,12 +54,13 @@ class App:
         self.view_token = 0; self.filter_job = None; self.scan_progress = None
         self.view_pool = ThreadPoolExecutor(max_workers=1,thread_name_prefix='result-view')
         self.view_future = None
-        root.title('TXT 파일 중복 정리기 Pro v2.0.0'); root.geometry('1500x870'); root.minsize(1100,700)
+        root.title(f'TXT 파일 중복 정리기 Pro v{__version__}'); root.geometry('1500x870'); root.minsize(1100,700)
         self.mode = tk.StringVar(value=self.settings.get('mode','TXT 소설'))
         self.extensions = tk.StringVar(value=self.settings.get('extensions','.txt'))
         self.threshold = tk.StringVar(value=str(self.settings.get('threshold',88)))
         self.tolerance = tk.StringVar(value=str(self.settings.get('tolerance',1)))
         self.workers = tk.StringVar(value=str(self.settings.get('workers',0)))
+        self.exclude_development = tk.BooleanVar(value=self.settings.get('exclude_development',True))
         self.storage = tk.StringVar(value=self.settings.get('storage','자동'))
         self.rule = tk.StringVar(value=self.settings.get('rule','경로 순'))
         self.kind = tk.StringVar(value='전체'); self.search = tk.StringVar()
@@ -95,6 +97,8 @@ class App:
         self.button(frame,'선택 폴더 읽기 성능 측정',self.calibration)
         self.button(frame,'캐시 초기화',self.clear_cache)
         self.button(frame,'검사 오류 보기',self.issues)
+        check = ttk.Checkbutton(frame,text='개발 환경 폴더 제외',variable=self.exclude_development)
+        check.pack(side='left',padx=8); self.controls.append(check)
         progress = ttk.Frame(self.root,padding=(10,0)); progress.pack(fill='x')
         ttk.Progressbar(progress,variable=self.progress,maximum=100).pack(fill='x')
         ttk.Label(progress,textvariable=self.status).pack(anchor='w')
@@ -166,6 +170,7 @@ class App:
 
     def save(self):
         self.settings.update(folders=list(self.folders.get(0,'end')),mode=self.mode.get(),extensions=self.extensions.get(),threshold=self.threshold.get(),tolerance=self.tolerance.get(),workers=self.workers.get(),storage=self.storage.get(),rule=self.rule.get())
+        self.settings['exclude_development'] = self.exclude_development.get()
         save_settings(self.settings_path,self.settings)
 
     def scan(self):
@@ -178,6 +183,7 @@ class App:
                 profiles = self.settings.get('profiles',{})
                 threads = min(profiles.get(p+'|'+self.storage.get(),{}).get('workers',1) for p in roots)
             options = Options(MODES[self.mode.get()],self.extensions.get(),float(self.threshold.get())/100,float(self.tolerance.get())/100,threads)
+            options.exclude_development = self.exclude_development.get()
             options.validate(); self.save()
         except (ValueError,KeyError) as exc:
             messagebox.showerror('설정',str(exc)); return
@@ -190,7 +196,7 @@ class App:
                 for folder in roots:
                     key = folder+'|'+self.settings.get('storage','자동')
                     if key not in profiles:
-                        try: measured[key] = calibrate(folder,self.control)
+                        try: measured[key] = calibrate(folder,self.control,options.exclude_development)
                         except ValueError as exc:
                             measured[key] = {'workers':1,'measurements':[],'note':str(exc)+'; 보수적 1개 사용'}
                 available = {**profiles,**measured}
@@ -413,7 +419,9 @@ class App:
 
     def clear_cache(self):
         def work():
-            with connect(self.database) as db: db.execute('DELETE FROM cache')
+            with connect(self.database) as db:
+                for table in ('cache','decode_errors','content_scores'):
+                    db.execute('DELETE FROM '+table)
         self.task(work,lambda _:self.status.set('해시 캐시 초기화 완료 · 결과/이력 보존'))
 
     def calibration(self):
@@ -424,7 +432,8 @@ class App:
         def done(result):
             self.settings.setdefault('profiles',{})[folder+'|'+self.storage.get()] = result; self.save()
             self.status.set(f"이 폴더 실측 선택: {result['workers']}개 스레드 · OS 캐시 영향 포함")
-        self.task(lambda:calibrate(folder,self.control),done)
+        exclude = self.exclude_development.get()
+        self.task(lambda:calibrate(folder,self.control,exclude),done)
 
     def close(self):
         self.save()

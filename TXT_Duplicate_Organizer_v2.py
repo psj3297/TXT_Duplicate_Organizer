@@ -12,6 +12,7 @@ def main():
     args = parser.parse_args()
     import tkinter as tk
     from organizer_v2.gui import App
+    from organizer_v2 import __version__
     from organizer_v2.storage import data_dir, InstanceLock
     lock = InstanceLock(data_dir())
     started = time.perf_counter()
@@ -22,6 +23,8 @@ def main():
         def finish():
             root.update_idletasks()
             ready = time.perf_counter()-started
+            from organizer_v2.sample_ratio import NATIVE
+            assert not getattr(sys,'frozen',False) or NATIVE is not None, 'native scorer missing from release'
             from organizer_v2.engine import Engine
             from organizer_v2.safety import Deleter
             from organizer_v2.recycle_backend import StrictRecycleSink
@@ -44,7 +47,7 @@ def main():
                 assert deletion['validated']==1
                 assert win32file.GetVolumePathName(str(source))
             finally: engine.close()
-            Path(args.smoke_test).write_text(json.dumps({'version':'2.0.0','tk':root.tk.call('info','patchlevel'),'ready_seconds':ready,'frozen':bool(getattr(sys,'frozen',False)),'scan':result,'dry_run':deletion,'recycle_backend_import':True,'recycle_veto':veto}),encoding='utf-8')
+            Path(args.smoke_test).write_text(json.dumps({'version':__version__,'tk':root.tk.call('info','patchlevel'),'ready_seconds':ready,'frozen':bool(getattr(sys,'frozen',False)),'native_scorer':NATIVE is not None,'scan':result,'dry_run':deletion,'recycle_backend_import':True,'recycle_veto':veto}),encoding='utf-8')
             app.close()
         root.after(700,finish)
     try: root.mainloop()

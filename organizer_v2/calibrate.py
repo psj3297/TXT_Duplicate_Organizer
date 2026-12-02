@@ -4,11 +4,14 @@ import os
 from pathlib import Path
 import statistics
 import time
+from .engine import DEVELOPMENT_DIRS
 
-def calibrate(folder, control):
+def calibrate(folder, control, exclude_development=True):
     files = []
     for root, dirs, names in os.walk(folder, followlinks=False):
-        dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(root,d)) and not (os.name=='nt' and os.path.isjunction(os.path.join(root,d)))]
+        dirs[:] = [d for d in dirs if not (exclude_development and d.casefold() in DEVELOPMENT_DIRS)
+                   and not os.path.islink(os.path.join(root,d))
+                   and not (os.name=='nt' and os.path.isjunction(os.path.join(root,d)))]
         for name in names:
             path = Path(root) / name
             if path.is_symlink(): continue

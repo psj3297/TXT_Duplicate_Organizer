@@ -5,7 +5,9 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import difflib
+from functools import lru_cache
 import hashlib
+import io
 import json
 import math
 import os
@@ -16,11 +18,15 @@ import stat
 import threading
 import time
 import uuid
+from .sample_ratio import score_samples
 
 CHUNK = 1024 * 1024
 PARTIAL_MIN = 1024 * 1024
 SAMPLE = 16384
 SCHEMA = 2
+DEVELOPMENT_DIRS = frozenset({'.venv', 'venv', '.git', 'site-packages', 'node_modules', 'build', 'dist'})
+BATCH = 1024
+SCORE_CACHE_LIMIT = 250_000
 
 class Cancelled(Exception):
     pass
@@ -72,8 +78,10 @@ def name_info(path):
     return normalized, json.dumps((volumes, edition), ensure_ascii=False)
 
 def encodings(path):
-    with open(path, 'rb') as f:
-        head = f.read(8192)
+    with open(path, 'rb') as stream:
+        return detect_encodings(stream.read(8192))
+
+def detect_encodings(head):
     if head.startswith(codecs.BOM_UTF8):
         return ['utf-8-sig']
     if head.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
@@ -84,16 +92,22 @@ def encodings(path):
         return ['utf-16-be' if head[::2].count(0) > head[1::2].count(0) else 'utf-16-le']
     return ['utf-8', 'cp949']
 
+def decoded_chunks(stream, control):
+    while True:
+        control.check()
+        chunk = stream.read(CHUNK // 4)
+        if not chunk:
+            break
+        if '\x00' in chunk:
+            raise UnicodeError('NUL을 포함하는 바이너리/미지원 텍스트')
+        yield chunk
+
 def text_chunks(path, encoding, control):
-    with open(path, 'r', encoding=encoding, errors='strict', newline=None) as f:
-        while True:
-            control.check()
-            chunk = f.read(CHUNK // 4)
-            if not chunk:
-                break
-            if '\x00' in chunk:
-                raise UnicodeError('NUL을 포함하는 바이너리/미지원 텍스트')
-            yield chunk
+    with open(path, 'r', encoding=encoding, errors='strict', newline=None) as stream:
+        yield from decoded_chunks(stream, control)
+
+class InvalidText(UnicodeError):
+    """Stable, strictly undecodable input. The file signature was checked."""
 
 def fingerprint(row, kind, control):
     path = row['path']; before = row_sig(row)
@@ -103,18 +117,26 @@ def fingerprint(row, kind, control):
     encoding = ''; sample = ''; tail = ''
     if kind == 'norm':
         error = None
-        for encoding in encodings(path):
-            h = hashlib.sha256(); sample = ''; tail = ''
-            try:
-                for chunk in text_chunks(path, encoding, control):
-                    h.update(chunk.encode('utf-8'))
-                    sample = (sample + chunk[:SAMPLE])[:SAMPLE]
-                    tail = (tail + chunk)[-SAMPLE:]
-                break
-            except UnicodeError as exc:
-                error = exc
-        else:
-            raise UnicodeError(f'엄격한 디코딩 실패: {error}')
+        with open(path, 'rb') as raw:
+            for encoding in detect_encodings(raw.read(8192)):
+                raw.seek(0)
+                stream = io.TextIOWrapper(raw, encoding=encoding, errors='strict', newline=None)
+                h = hashlib.sha256(); sample = ''; tail = ''
+                try:
+                    for chunk in decoded_chunks(stream, control):
+                        h.update(chunk.encode('utf-8'))
+                        if len(sample) < SAMPLE:
+                            sample += chunk[:SAMPLE-len(sample)]
+                        tail = (tail + chunk[-SAMPLE:])[-SAMPLE:]
+                    break
+                except UnicodeError as exc:
+                    error = exc
+                finally:
+                    stream.detach()
+            else:
+                if signature(path) != before:
+                    raise OSError('읽는 동안 파일 변경')
+                raise InvalidText(f'엄격한 디코딩 실패: {error}')
         read = before[0]
         sample += '\n…\n' + tail
     else:
@@ -169,6 +191,7 @@ class Options:
     tolerance: float = .01
     workers: int = 1
     partial_min: int = PARTIAL_MIN
+    exclude_development: bool = True
 
     def validate(self):
         if self.mode not in ('novel', 'all', 'custom'):
@@ -184,7 +207,9 @@ class Engine:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.options = options or Options(); self.options.validate()
         self.control = control or Control(); self.progress = progress or (lambda x: None)
-        self.metrics = {'total':0, 'cache_hits':0, 'cache_misses':0, 'logical_read_bytes':0, 'errors':0, 'skipped_links':0}
+        self.metrics = dict.fromkeys(('total','cache_hits','cache_misses','logical_read_bytes','errors',
+                                     'skipped_links','excluded_dirs','cached_decode_errors','candidate_pairs',
+                                     'name_matches','name_ratio_calls','content_ratio_calls','content_cache_hits','content_upper_bound_rejects'),0)
         self.started = time.perf_counter(); self.last_emit = 0
         self.stage = None; self.stage_started = self.started
         self.recovered = False
@@ -213,10 +238,14 @@ class Engine:
         self.db.executescript('''
         CREATE TABLE IF NOT EXISTS cache(path TEXT, sig TEXT, kind TEXT, digest TEXT, encoding TEXT, sample TEXT,
           PRIMARY KEY(path,kind));
+        CREATE TABLE IF NOT EXISTS content_scores(left_digest TEXT,right_digest TEXT,score REAL,
+          UNIQUE(left_digest,right_digest));
+        CREATE TABLE IF NOT EXISTS decode_errors(path TEXT PRIMARY KEY,sig TEXT,reason TEXT);
         CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY, path TEXT UNIQUE, size INTEGER, mtime INTEGER,
           ctime INTEGER, dev TEXT, ino TEXT, name TEXT, semantic TEXT, partial TEXT, full TEXT, norm TEXT,
           encoding TEXT, sample TEXT, exact_root INTEGER, norm_root INTEGER, valid INTEGER DEFAULT 1);
         CREATE INDEX IF NOT EXISTS f_identity ON files(dev,ino);
+        CREATE UNIQUE INDEX IF NOT EXISTS f_identity_unique ON files(dev,ino) WHERE ino<>'0';
         CREATE INDEX IF NOT EXISTS f_size ON files(size);
         CREATE INDEX IF NOT EXISTS f_full ON files(size,full);
         CREATE INDEX IF NOT EXISTS f_norm ON files(semantic,norm);
@@ -241,7 +270,7 @@ class Engine:
         now = time.perf_counter()
         if stage != self.stage:
             self.stage = stage; self.stage_started = now
-        if force or now - self.last_emit > .2:
+        if force or now - self.last_emit > .5:
             self.last_emit = now
             elapsed = now - self.started
             self.progress({**self.metrics, 'stage':stage, 'done':done, 'stage_total':total,
@@ -258,6 +287,14 @@ class Engine:
             if not any(os.path.commonpath([root, prev]) == prev for prev in unique if os.path.splitdrive(root)[0] == os.path.splitdrive(prev)[0]):
                 unique.append(root)
         stack.extend(unique)
+        batch = []
+        def flush():
+            if batch:
+                cursor = self.db.executemany('INSERT OR IGNORE INTO files(path,size,mtime,ctime,dev,ino,name,semantic) VALUES(?,?,?,?,?,?,?,?)',batch)
+                self.metrics['skipped_links'] += len(batch)-cursor.rowcount
+                self.metrics['total'] += cursor.rowcount
+                batch.clear()
+                self.db.commit()
         while stack:
             self.control.check(); folder = stack.pop()
             try:
@@ -270,62 +307,83 @@ class Engine:
                             if entry.is_symlink() or (os.name == 'nt' and entry.is_junction()):
                                 self.metrics['skipped_links'] += 1; continue
                             if entry.is_dir(follow_symlinks=False):
+                                if self.options.exclude_development and entry.name.casefold() in DEVELOPMENT_DIRS:
+                                    self.metrics['excluded_dirs'] += 1; continue
                                 stack.append(entry.path); continue
-                            suffix = Path(entry.name).suffix.lower()
+                            suffix = os.path.splitext(entry.name)[1].lower()
                             if self.options.mode == 'novel' and suffix != '.txt': continue
                             if self.options.mode == 'custom' and suffix not in ext: continue
                             if os.path.normcase(os.path.abspath(entry.path)) in (database_path, database_path+'-wal', database_path+'-shm'): continue
                             sig = signature(entry.path)
-                            if sig[-1] != '0' and self.db.execute('SELECT 1 FROM files WHERE dev=? AND ino=?', sig[-2:]).fetchone():
-                                self.metrics['skipped_links'] += 1; continue
                             name, semantic = name_info(entry.name)
-                            self.db.execute('INSERT OR IGNORE INTO files(path,size,mtime,ctime,dev,ino,name,semantic) VALUES(?,?,?,?,?,?,?,?)', (os.path.abspath(entry.path), *sig, name, semantic))
-                            self.metrics['total'] += 1
-                            if self.metrics['total'] % 1000 == 0: self.db.commit()
+                            batch.append((os.path.abspath(entry.path), *sig, name, semantic))
+                            if len(batch) >= BATCH: flush()
                             self.emit('파일 탐색', self.metrics['total'])
                         except OSError as exc: self.issue(entry.path, exc)
             except OSError as exc: self.issue(folder, exc)
+        flush()
         self.db.commit()
 
     def hashes(self, query, kind):
         total = self.db.execute('SELECT COUNT(*) FROM (' + query + ')').fetchone()[0]
-        done = 0; pending = deque()
+        done = 0; pending = deque(); updates = []; cache_rows = []; invalid_text = []
+        stage = {'partial':'부분 해시','full':'전체 해시','norm':'텍스트 정규화'}[kind]
+        update_sql = ('UPDATE files SET norm=?,encoding=? WHERE id=?' if kind == 'norm'
+                      else f'UPDATE files SET {kind}=? WHERE id=?')
+        def flush():
+            self.db.executemany(update_sql,updates)
+            self.db.executemany('INSERT OR REPLACE INTO cache VALUES(?,?,?,?,?,?)',cache_rows)
+            self.db.executemany('INSERT OR REPLACE INTO decode_errors VALUES(?,?,?)',invalid_text)
+            updates.clear(); cache_rows.clear(); invalid_text.clear()
+            self.db.commit()
         def save(row, result=None, error=None, cached=False):
             nonlocal done
             done += 1
             if error:
                 self.issue(row['path'], error)
                 if kind != 'norm': self.db.execute('UPDATE files SET valid=0 WHERE id=?', (row['id'],))
-                return
-            digest, encoding, sample, read = result
-            self.metrics['logical_read_bytes'] += read
-            if not cached:
-                self.db.execute('INSERT OR REPLACE INTO cache VALUES(?,?,?,?,?,?)',
-                    (row['path'], json.dumps(row_sig(row)), kind, digest, encoding, sample))
-            self.db.execute(f'UPDATE files SET {kind}=? WHERE id=?', (digest,row['id']))
-            if kind == 'norm':
-                self.db.execute('UPDATE files SET encoding=?,sample=? WHERE id=?', (encoding,sample,row['id']))
-            if done % 500 == 0: self.db.commit()
-            self.emit({'partial':'부분 해시','full':'전체 해시','norm':'텍스트 정규화'}[kind], done,total)
+                if isinstance(error,InvalidText):
+                    invalid_text.append((row['path'],row['current_sig'],str(error)))
+            else:
+                digest, encoding, sample, read = result
+                self.metrics['logical_read_bytes'] += read
+                if not cached:
+                    cache_rows.append((row['path'],row['current_sig'],kind,digest,encoding,sample))
+                updates.append((digest,encoding,row['id']) if kind == 'norm' else (digest,row['id']))
+            if done % (128 if kind=='norm' else BATCH) == 0: flush()
+            self.emit(stage, done,total)
         def finish():
             row, future = pending.popleft()
             try: result = future.result()
             except Cancelled: raise
             except (OSError, UnicodeError) as exc: save(row,error=exc)
             else: save(row,result)
-        with ThreadPoolExecutor(max_workers=self.options.workers) as pool:
-            for item in self.db.execute(query):
-                self.control.check(); row = dict(item)
-                cached = self.db.execute('SELECT * FROM cache WHERE path=? AND kind=? AND sig=?', (row['path'], kind, json.dumps(row_sig(row)))).fetchone()
-                if cached:
-                    self.metrics['cache_hits'] += 1
-                    save(row,(cached['digest'],cached['encoding'],cached['sample'],0),cached=True)
-                else:
-                    self.metrics['cache_misses'] += 1
-                    pending.append((row,pool.submit(fingerprint,row,kind,self.control)))
-                    if len(pending) >= self.options.workers * 2: finish()
-            while pending: finish()
-        self.db.commit(); self.emit(kind,done,total,True)
+        # Keep the exact v2.0.0 signature serialization for existing cache rows.
+        sig = '''printf('[%lld, %lld, %lld, "%s", "%s"]',f.size,f.mtime,f.ctime,f.dev,f.ino)'''
+        error_sql = 'e.reason' if kind == 'norm' else 'NULL'
+        error_join = f'LEFT JOIN decode_errors e ON e.path=f.path AND e.sig={sig}' if kind == 'norm' else ''
+        sql = f'''SELECT f.id,f.path,f.size,f.mtime,f.ctime,f.dev,f.ino,{sig} current_sig,
+                       c.digest cache_digest,c.encoding cache_encoding,{error_sql} decode_error
+                  FROM ({query}) f LEFT JOIN cache c ON c.path=f.path AND c.kind=? AND c.sig={sig} {error_join}'''
+        try:
+            with ThreadPoolExecutor(max_workers=self.options.workers) as pool:
+                for row in self.db.execute(sql,(kind,)):
+                    self.control.check()
+                    if row['cache_digest'] is not None:
+                        self.metrics['cache_hits'] += 1
+                        save(row,(row['cache_digest'],row['cache_encoding'],'',0),cached=True)
+                    elif row['decode_error'] is not None:
+                        self.metrics['cache_hits'] += 1
+                        self.metrics['cached_decode_errors'] += 1
+                        save(row,error=row['decode_error'])
+                    else:
+                        self.metrics['cache_misses'] += 1
+                        pending.append((row,pool.submit(fingerprint,row,kind,self.control)))
+                        if len(pending) >= self.options.workers * 2: finish()
+                while pending: finish()
+        finally:
+            flush()
+        self.emit(stage,done,total,True)
 
     def add_group(self, kind, ids, reason, confidence=1.):
         gid = self.db.execute('INSERT INTO groups(kind,confidence,reason) VALUES(?,?,?)',(kind,confidence,reason)).lastrowid
@@ -375,28 +433,79 @@ class Engine:
 
     def similar(self):
         threshold = self.options.threshold; tolerance = self.options.tolerance
+        metrics = self.metrics
         eligible = 'SELECT semantic FROM files WHERE valid=1 GROUP BY semantic HAVING COUNT(*)>1 AND (COUNT(exact_root)<COUNT(*) OR COUNT(DISTINCT exact_root)>1)'
-        for a in self.db.execute('SELECT * FROM files WHERE valid=1 AND semantic IN ('+eligible+') ORDER BY id'):
+        sample_query = '''SELECT c.sample FROM files f JOIN cache c ON c.path=f.path
+                          AND c.kind='norm' AND c.digest=f.norm WHERE f.id=?'''
+        recent = {}
+        @lru_cache(maxsize=128)
+        def sample(fid):
+            return self.db.execute(sample_query,(fid,)).fetchone()[0]
+
+        @lru_cache(maxsize=32_768)
+        def name_score(left, right):
+            if left == right:
+                return 1.0
+            total = len(left)+len(right)
+            if 2*min(len(left),len(right))/total < threshold:
+                return 0.0
+            matcher = difflib.SequenceMatcher(None,left,right)
+            if matcher.quick_ratio() < threshold:
+                return 0.0
+            metrics['name_ratio_calls'] += 1
+            return matcher.ratio()
+
+        def content_score(a,b):
+            key = (a['norm'],b['norm'])
+            score = recent.get(key)
+            if score is None:
+                row = self.db.execute('SELECT score FROM content_scores WHERE left_digest=? AND right_digest=?',key).fetchone()
+                if row is not None: score = row[0]
+            if score is not None:
+                metrics['content_cache_hits'] += 1
+                return score
+            left,right = sample(a['id']),sample(b['id'])
+            score = score_samples(left,right)
+            if score < 0:
+                metrics['content_upper_bound_rejects'] += 1
+                score = 0.0  # Only scores >= .9 are observable.
+            elif left != right:
+                metrics['content_ratio_calls'] += 1
+            recent[key] = score
+            if len(recent) >= BATCH: flush_scores()
+            return score
+
+        def flush_scores():
+            if recent:
+                self.db.executemany('INSERT OR IGNORE INTO content_scores VALUES(?,?,?)',
+                                    ((a,b,score) for (a,b),score in recent.items()))
+                recent.clear()
+
+        outer = f'SELECT id,size,name,semantic,norm,exact_root,norm_root FROM files WHERE valid=1 AND semantic IN ({eligible}) ORDER BY id'
+        inner = '''SELECT id,name,norm FROM files INDEXED BY f_name
+                   WHERE semantic=? AND size BETWEEN ? AND ? AND id>? AND valid=1
+                     AND (? IS NULL OR exact_root IS NOT ?)
+                     AND (? IS NULL OR norm_root IS NOT ?)'''
+        for a in self.db.execute(outer):
             self.control.check()
             if not a['name']: continue
             low = math.ceil(a['size'] * (1-tolerance)); high = math.floor(a['size'] / (1-tolerance))
-            for b in self.db.execute('SELECT * FROM files WHERE semantic=? AND size BETWEEN ? AND ? AND id>? AND valid=1', (a['semantic'],low,high,a['id'])):
+            exact,norm = a['exact_root'],a['norm_root']
+            for b in self.db.execute(inner,(a['semantic'],low,high,a['id'],exact,exact,norm,norm)):
                 self.control.check()
-                if a['exact_root'] and a['exact_root'] == b['exact_root']: continue
-                if a['norm_root'] and a['norm_root'] == b['norm_root']: continue
-                length = len(a['name']) + len(b['name'])
-                if not length or 2*min(len(a['name']),len(b['name'])) / length < threshold: continue
-                matcher = difflib.SequenceMatcher(None,a['name'],b['name'])
-                if matcher.quick_ratio() < threshold: continue
-                score = matcher.ratio()
+                metrics['candidate_pairs'] += 1
+                score = name_score(a['name'],b['name'])
                 if score < threshold: continue
+                metrics['name_matches'] += 1
                 kind = 'name'; reason = f'파일명 유사도 {score:.1%}; 회차·판본 일치. 내용 동일 보장 없음'
-                if self.options.mode == 'novel' and a['sample'] and b['sample']:
-                    content = difflib.SequenceMatcher(None,a['sample'],b['sample']).ratio()
+                if self.options.mode == 'novel' and a['norm'] and b['norm']:
+                    content = content_score(a,b)
                     if content >= .9:
                         kind = 'similar'; reason += f'; 앞뒤 표본 내용 {content:.1%} (전체 아님)'
                 self.add_group(kind,[a['id'],b['id']],reason,score)
             self.emit('파일명·내용 후보',a['id'],self.metrics['total'])
+        flush_scores()
+        self.db.execute('DELETE FROM content_scores WHERE rowid <= (SELECT MAX(rowid)-? FROM content_scores)',(SCORE_CACHE_LIMIT,))
         self.db.commit()
 
     def scan(self, roots):
@@ -423,6 +532,7 @@ class Engine:
         self.hashes('SELECT * FROM files WHERE valid=1 AND full IS NULL AND id IN (SELECT fid FROM members)', 'full')
         # Unseen cache entries are discarded only after a complete scan; safe for moves/deletions.
         self.db.execute('DELETE FROM cache WHERE path NOT IN (SELECT path FROM files)')
+        self.db.execute('DELETE FROM decode_errors WHERE path NOT IN (SELECT path FROM files)')
         self.db.execute("UPDATE state SET value='1' WHERE key='complete'")
         self.db.commit()
         self.auto_select()
