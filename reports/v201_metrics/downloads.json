@@ -1,0 +1,2030 @@
+{
+  "parity": {
+    "exact_memberships_and_candidate_reasons_equal": true,
+    "baseline_groups": 3946,
+    "updated_groups": 3946
+  },
+  "runs": [
+    {
+      "version": "v1",
+      "label": "downloads",
+      "phase": "first",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "rows": 637,
+      "exact_rows": 517,
+      "wall_seconds": 3.7496002999978373,
+      "cpu_seconds": 3.953125,
+      "peak_working_set": 69275648,
+      "read_bytes": 269259224,
+      "write_bytes": 0,
+      "stages": {},
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "events": 44
+      },
+      "error_categories": {}
+    },
+    {
+      "version": "v1",
+      "label": "downloads",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "rows": 637,
+      "exact_rows": 517,
+      "wall_seconds": 3.833051000001433,
+      "cpu_seconds": 4.296875,
+      "peak_working_set": 69578752,
+      "read_bytes": 269248651,
+      "write_bytes": 0,
+      "stages": {},
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "events": 44
+      },
+      "error_categories": {}
+    },
+    {
+      "version": "v200",
+      "label": "downloads",
+      "phase": "first",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 0,
+      "cache_misses": 20509,
+      "logical_read_bytes": 40220386755,
+      "errors": 601,
+      "skipped_links": 0,
+      "seconds": 308.71852840000065,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 308.7543923999983,
+      "cpu_seconds": 346.484375,
+      "peak_working_set": 155951104,
+      "read_bytes": 72599382323,
+      "write_bytes": 8759286826,
+      "stages": {
+        "discover": 3.8346167000017886,
+        "hash_partial": 0.01244109999970533,
+        "hash_full": 0.7886027000022295,
+        "verify_exact": 0.216620300001523,
+        "hash_norm": 200.11069920000227,
+        "verify_norm": 6.119229899999482,
+        "similar": 96.26615970000057,
+        "auto_select": 0.0037464999986696057
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 19,
+        "partial": 1,
+        "전체 해시": 2,
+        "full": 2,
+        "바이트 검증": 1,
+        "텍스트 정규화": 856,
+        "norm": 1,
+        "정규화 검증": 29,
+        "파일명·내용 후보": 344,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v201",
+      "label": "pilot",
+      "phase": "first",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 0,
+      "cache_misses": 20509,
+      "logical_read_bytes": 40220386755,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 0,
+      "candidate_pairs": 266284,
+      "name_matches": 3798,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 2303,
+      "content_cache_hits": 1441,
+      "content_upper_bound_rejects": 51,
+      "seconds": 267.4793148000026,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 267.5237847999997,
+      "cpu_seconds": 284.375,
+      "peak_working_set": 179195904,
+      "read_bytes": 46944888131,
+      "write_bytes": 6002892036,
+      "stages": {
+        "discover": 6.410671999998158,
+        "hash_partial": 0.028815199999371544,
+        "hash_full": 1.1572422999961418,
+        "verify_exact": 0.31969350000144914,
+        "hash_norm": 223.58065999999963,
+        "verify_norm": 7.022088900001108,
+        "similar": 27.409027599998808,
+        "auto_select": 0.006797000001824927
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 13,
+        "부분 해시": 1,
+        "전체 해시": 3,
+        "텍스트 정규화": 382,
+        "정규화 검증": 13,
+        "파일명·내용 후보": 33,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v200",
+      "label": "downloads",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 19908,
+      "cache_misses": 601,
+      "logical_read_bytes": 204056482,
+      "errors": 601,
+      "skipped_links": 0,
+      "seconds": 201.75425629999881,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 209.45725960000345,
+      "cpu_seconds": 157.671875,
+      "peak_working_set": 193540096,
+      "read_bytes": 34760080634,
+      "write_bytes": 5860359830,
+      "stages": {
+        "discover": 6.726251799998863,
+        "hash_partial": 0.01049349999811966,
+        "hash_full": 0.46840309999970486,
+        "verify_exact": 0.2613216000027023,
+        "hash_norm": 43.77422959999967,
+        "verify_norm": 15.414235500000359,
+        "similar": 132.2398162999998,
+        "auto_select": 0.008528099999239203
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 32,
+        "partial": 1,
+        "full": 2,
+        "바이트 검증": 1,
+        "텍스트 정규화": 126,
+        "norm": 1,
+        "정규화 검증": 76,
+        "파일명·내용 후보": 434,
+        "전체 해시": 2,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v201",
+      "label": "pilot",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 20509,
+      "cache_misses": 0,
+      "logical_read_bytes": 204056482,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 601,
+      "candidate_pairs": 266284,
+      "name_matches": 3798,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 3798,
+      "content_upper_bound_rejects": 0,
+      "seconds": 42.92328070000076,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 56.20928450000065,
+      "cpu_seconds": 41.1875,
+      "peak_working_set": 179195904,
+      "read_bytes": 9203358182,
+      "write_bytes": 3108222904,
+      "stages": {
+        "discover": 6.322102599999198,
+        "hash_partial": 0.014038700002856785,
+        "hash_full": 0.21287300000039977,
+        "verify_exact": 0.3011466999996628,
+        "hash_norm": 25.411983000001783,
+        "verify_norm": 5.225364199999603,
+        "similar": 2.7436387999987346,
+        "auto_select": 0.0034583999986352865
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 13,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 35,
+        "정규화 검증": 10,
+        "파일명·내용 후보": 5,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v201",
+      "label": "native",
+      "phase": "first",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 0,
+      "cache_misses": 20509,
+      "logical_read_bytes": 40220386755,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 0,
+      "candidate_pairs": 266284,
+      "name_matches": 3798,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 2303,
+      "content_cache_hits": 1441,
+      "content_upper_bound_rejects": 51,
+      "seconds": 252.20814179999797,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 252.25480790000074,
+      "cpu_seconds": 265.421875,
+      "peak_working_set": 185778176,
+      "read_bytes": 46944890368,
+      "write_bytes": 6002892036,
+      "stages": {
+        "discover": 6.455766499999299,
+        "hash_partial": 0.032189600002311636,
+        "hash_full": 0.956033499998739,
+        "verify_exact": 0.272202299998753,
+        "hash_norm": 234.08052260000113,
+        "verify_norm": 6.145411100002093,
+        "similar": 2.979778399996576,
+        "auto_select": 0.0032567999987804797
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 13,
+        "부분 해시": 1,
+        "전체 해시": 3,
+        "텍스트 정규화": 397,
+        "정규화 검증": 12,
+        "파일명·내용 후보": 6,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v201",
+      "label": "native",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 20509,
+      "cache_misses": 0,
+      "logical_read_bytes": 204056482,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 601,
+      "candidate_pairs": 266284,
+      "name_matches": 3798,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 3798,
+      "content_upper_bound_rejects": 0,
+      "seconds": 38.39460239999971,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 50.386372900000424,
+      "cpu_seconds": 36.9375,
+      "peak_working_set": 185778176,
+      "read_bytes": 9203358182,
+      "write_bytes": 3108222904,
+      "stages": {
+        "discover": 5.785146399997757,
+        "hash_partial": 0.011225199999898905,
+        "hash_full": 0.22239100000297185,
+        "verify_exact": 0.31161710000014864,
+        "hash_norm": 20.903231000000233,
+        "verify_norm": 5.366924100002507,
+        "similar": 2.8707541000003403,
+        "auto_select": 0.0042530999999144115
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 12,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 31,
+        "정규화 검증": 10,
+        "파일명·내용 후보": 6,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v1",
+      "label": "perf-v1",
+      "phase": "first",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 1598,
+      "rows": 0,
+      "exact_rows": 0,
+      "wall_seconds": 0.2483150999978534,
+      "cpu_seconds": 0.171875,
+      "peak_working_set": 42242048,
+      "read_bytes": 16803267,
+      "write_bytes": 0,
+      "stages": {
+        "파일": 0.16825649999736925,
+        "해시": 0.07087420000243583,
+        "이름": 0.009053099998709513
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일": 1,
+        "해시": 4,
+        "이름": 22
+      },
+      "error_categories": {}
+    },
+    {
+      "version": "v201",
+      "label": "perf-v1",
+      "phase": "first",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 1598,
+      "cache_hits": 0,
+      "cache_misses": 1312,
+      "logical_read_bytes": 4117543380,
+      "errors": 65,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 0,
+      "candidate_pairs": 3020,
+      "name_matches": 1,
+      "name_ratio_calls": 1,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 0,
+      "content_upper_bound_rejects": 1,
+      "seconds": 23.67714690000139,
+      "groups": 4,
+      "cache_recovered": false,
+      "exact_rows": 0,
+      "group_kinds": {
+        "name": 1,
+        "normalized": 3
+      },
+      "wall_seconds": 23.711463999999978,
+      "cpu_seconds": 25.484375,
+      "peak_working_set": 144388096,
+      "read_bytes": 4436238532,
+      "write_bytes": 201061924,
+      "stages": {
+        "discover": 0.24142220000067027,
+        "hash_partial": 0.005005499999242602,
+        "hash_full": 0.021116500000061933,
+        "verify_exact": 0.0002868000010494143,
+        "hash_norm": 23.27165629999945,
+        "verify_norm": 0.08472129999790923,
+        "similar": 0.04501739999977872,
+        "auto_select": 0.0006224000026122667
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 1,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 43,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 48,
+        "invalid_encoding": 17
+      }
+    },
+    {
+      "version": "v1",
+      "label": "perf-v1",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 1598,
+      "rows": 0,
+      "exact_rows": 0,
+      "wall_seconds": 0.24290130000008503,
+      "cpu_seconds": 0.21875,
+      "peak_working_set": 42307584,
+      "read_bytes": 16803267,
+      "write_bytes": 0,
+      "stages": {
+        "파일": 0.16417039999942062,
+        "해시": 0.062128699999448145,
+        "이름": 0.016417399998317705
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일": 1,
+        "해시": 4,
+        "이름": 22
+      },
+      "error_categories": {}
+    },
+    {
+      "version": "v201",
+      "label": "perf-v1",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 1598,
+      "cache_hits": 1312,
+      "cache_misses": 0,
+      "logical_read_bytes": 18148978,
+      "errors": 65,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 65,
+      "candidate_pairs": 3020,
+      "name_matches": 1,
+      "name_ratio_calls": 1,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 1,
+      "content_upper_bound_rejects": 0,
+      "seconds": 0.5051243000016257,
+      "groups": 4,
+      "cache_recovered": false,
+      "exact_rows": 0,
+      "group_kinds": {
+        "name": 1,
+        "normalized": 3
+      },
+      "wall_seconds": 0.6512684000008448,
+      "cpu_seconds": 0.5625,
+      "peak_working_set": 41930752,
+      "read_bytes": 123457238,
+      "write_bytes": 6893648,
+      "stages": {
+        "discover": 0.2818117999995593,
+        "hash_partial": 0.0016546000006201211,
+        "hash_full": 0.003537799999321578,
+        "verify_exact": 0.00019949999841628596,
+        "hash_norm": 0.06433619999734219,
+        "verify_norm": 0.11440310000034515,
+        "similar": 0.03462289999879431,
+        "auto_select": 0.0006195999994815793
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 1,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 1,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 48,
+        "invalid_encoding": 17
+      }
+    },
+    {
+      "version": "v200",
+      "label": "perf-v200",
+      "phase": "first",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 1598,
+      "cache_hits": 0,
+      "cache_misses": 1312,
+      "logical_read_bytes": 4117543380,
+      "errors": 65,
+      "skipped_links": 0,
+      "seconds": 28.755881400000362,
+      "groups": 4,
+      "cache_recovered": false,
+      "exact_rows": 0,
+      "group_kinds": {
+        "name": 1,
+        "normalized": 3
+      },
+      "wall_seconds": 28.8017691999994,
+      "cpu_seconds": 29.03125,
+      "peak_working_set": 128212992,
+      "read_bytes": 5196438962,
+      "write_bytes": 491829609,
+      "stages": {
+        "discover": 0.2228267999998934,
+        "hash_partial": 0.00337510000099428,
+        "hash_full": 0.02737189999970724,
+        "verify_exact": 0.00021809999816468917,
+        "hash_norm": 26.374464700002136,
+        "verify_norm": 0.33989560000190977,
+        "similar": 1.776014999999461,
+        "auto_select": 0.0008727000022190623
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 2,
+        "partial": 1,
+        "full": 2,
+        "텍스트 정규화": 112,
+        "norm": 1,
+        "정규화 검증": 1,
+        "파일명·내용 후보": 5,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 48,
+        "invalid_encoding": 17
+      }
+    },
+    {
+      "version": "v201",
+      "label": "perf-v200",
+      "phase": "first",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 1598,
+      "cache_hits": 0,
+      "cache_misses": 1312,
+      "logical_read_bytes": 4117543380,
+      "errors": 65,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 0,
+      "candidate_pairs": 3020,
+      "name_matches": 1,
+      "name_ratio_calls": 1,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 0,
+      "content_upper_bound_rejects": 1,
+      "seconds": 22.966958500001056,
+      "groups": 4,
+      "cache_recovered": false,
+      "exact_rows": 0,
+      "group_kinds": {
+        "name": 1,
+        "normalized": 3
+      },
+      "wall_seconds": 23.002631699997437,
+      "cpu_seconds": 24.34375,
+      "peak_working_set": 147574784,
+      "read_bytes": 4436238532,
+      "write_bytes": 201061924,
+      "stages": {
+        "discover": 0.21245510000153445,
+        "hash_partial": 0.004764900000736816,
+        "hash_full": 0.023829099998692982,
+        "verify_exact": 0.00021550000019487925,
+        "hash_norm": 22.60094190000018,
+        "verify_norm": 0.07707260000097449,
+        "similar": 0.04044720000092639,
+        "auto_select": 0.001075600001058774
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 1,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 42,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 48,
+        "invalid_encoding": 17
+      }
+    },
+    {
+      "version": "v200",
+      "label": "perf-v200",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 1598,
+      "cache_hits": 1247,
+      "cache_misses": 65,
+      "logical_read_bytes": 18148978,
+      "errors": 65,
+      "skipped_links": 0,
+      "seconds": 5.813493699999526,
+      "groups": 4,
+      "cache_recovered": false,
+      "exact_rows": 0,
+      "group_kinds": {
+        "name": 1,
+        "normalized": 3
+      },
+      "wall_seconds": 6.587362800000847,
+      "cpu_seconds": 5.171875,
+      "peak_working_set": 112934912,
+      "read_bytes": 1245804839,
+      "write_bytes": 296349901,
+      "stages": {
+        "discover": 0.27192809999905876,
+        "hash_partial": 0.0018008999977610074,
+        "hash_full": 0.009754400001838803,
+        "verify_exact": 0.00018819999968400225,
+        "hash_norm": 3.1838758000012604,
+        "verify_norm": 0.3483804000024975,
+        "similar": 1.8950760000006994,
+        "auto_select": 0.0005328999977791682
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 2,
+        "partial": 1,
+        "full": 2,
+        "텍스트 정규화": 11,
+        "norm": 1,
+        "정규화 검증": 1,
+        "파일명·내용 후보": 5,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 48,
+        "invalid_encoding": 17
+      }
+    },
+    {
+      "version": "v201",
+      "label": "perf-v200",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 1598,
+      "cache_hits": 1312,
+      "cache_misses": 0,
+      "logical_read_bytes": 18148978,
+      "errors": 65,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 65,
+      "candidate_pairs": 3020,
+      "name_matches": 1,
+      "name_ratio_calls": 1,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 1,
+      "content_upper_bound_rejects": 0,
+      "seconds": 0.6499592000000121,
+      "groups": 4,
+      "cache_recovered": false,
+      "exact_rows": 0,
+      "group_kinds": {
+        "name": 1,
+        "normalized": 3
+      },
+      "wall_seconds": 0.8419684000000416,
+      "cpu_seconds": 0.515625,
+      "peak_working_set": 41779200,
+      "read_bytes": 123457238,
+      "write_bytes": 6893648,
+      "stages": {
+        "discover": 0.36262929999793414,
+        "hash_partial": 0.0018992000004800502,
+        "hash_full": 0.005258900000626454,
+        "verify_exact": 0.00024259999918285757,
+        "hash_norm": 0.10797509999974864,
+        "verify_norm": 0.1312461000015901,
+        "similar": 0.03516180000224267,
+        "auto_select": 0.0007874000002630055
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 1,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 1,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 48,
+        "invalid_encoding": 17
+      }
+    },
+    {
+      "version": "v200",
+      "label": "downloads",
+      "phase": "warm",
+      "profile": true,
+      "trace_sql": true,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 19908,
+      "cache_misses": 601,
+      "logical_read_bytes": 204056482,
+      "errors": 601,
+      "skipped_links": 0,
+      "seconds": 245.03856970000197,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 264.03461640000023,
+      "cpu_seconds": 202.640625,
+      "peak_working_set": 191774720,
+      "read_bytes": 34760574264,
+      "write_bytes": 5860359830,
+      "stages": {
+        "discover": 9.656659600001149,
+        "hash_partial": 0.013209299999289215,
+        "hash_full": 0.4615339000010863,
+        "verify_exact": 0.29949539999870467,
+        "hash_norm": 52.517510100002255,
+        "verify_norm": 5.119081000000733,
+        "similar": 173.18430149999767,
+        "auto_select": 0.006296699997619726
+      },
+      "sql": {
+        "BEGIN": 69,
+        "DELETE": 10,
+        "INSERT": 33397,
+        "COMMIT": 69,
+        "SELECT": 58518,
+        "UPDATE": 39566
+      },
+      "sql_stages": {
+        "init": 20,
+        "discover": 40052,
+        "hash_partial": 64,
+        "hash_full": 2334,
+        "verify_exact": 1037,
+        "hash_norm": 57428,
+        "verify_norm": 1305,
+        "similar": 29385,
+        "auto_select": 4
+      },
+      "progress_events": {
+        "파일 탐색": 46,
+        "partial": 1,
+        "full": 2,
+        "바이트 검증": 1,
+        "텍스트 정규화": 178,
+        "norm": 1,
+        "정규화 검증": 24,
+        "파일명·내용 후보": 497,
+        "전체 해시": 1,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      },
+      "profile_top": [
+        {
+          "file": "engine.py",
+          "function": "scan",
+          "calls": 1,
+          "self": 8.14e-05,
+          "cumulative": 245.03862450000003
+        },
+        {
+          "file": "bench_v201.py",
+          "function": "timed",
+          "calls": 9,
+          "self": 0.0002955,
+          "cumulative": 241.25816360000002
+        },
+        {
+          "file": "engine.py",
+          "function": "similar",
+          "calls": 1,
+          "self": 81.1617116,
+          "cumulative": 173.18426380000002
+        },
+        {
+          "file": "difflib.py",
+          "function": "ratio",
+          "calls": 7604,
+          "self": 0.021939700000000003,
+          "cumulative": 72.8671999
+        },
+        {
+          "file": "difflib.py",
+          "function": "get_matching_blocks",
+          "calls": 7604,
+          "self": 0.2779799,
+          "cumulative": 72.81349800000001
+        },
+        {
+          "file": "difflib.py",
+          "function": "find_longest_match",
+          "calls": 144177,
+          "self": 52.989438,
+          "cumulative": 72.3896029
+        },
+        {
+          "file": "~",
+          "function": "<method 'execute' of 'sqlite3.Connection' objects>",
+          "calls": 123675,
+          "self": 56.485630900000004,
+          "cumulative": 58.25620240000001
+        },
+        {
+          "file": "engine.py",
+          "function": "hashes",
+          "calls": 4,
+          "self": 0.18442270000000002,
+          "cumulative": 52.9921823
+        },
+        {
+          "file": "threading.py",
+          "function": "join",
+          "calls": 21,
+          "self": 7.37e-05,
+          "cumulative": 46.7359725
+        },
+        {
+          "file": "~",
+          "function": "<method 'join' of '_thread._ThreadHandle' objects>",
+          "calls": 21,
+          "self": 0.0004506,
+          "cumulative": 46.735592200000006
+        },
+        {
+          "file": "_base.py",
+          "function": "__exit__",
+          "calls": 6,
+          "self": 3.97e-05,
+          "cumulative": 46.440281000000006
+        },
+        {
+          "file": "thread.py",
+          "function": "shutdown",
+          "calls": 6,
+          "self": 6.730000000000001e-05,
+          "cumulative": 46.4401937
+        },
+        {
+          "file": "~",
+          "function": "<method 'get' of '_queue.SimpleQueue' objects>",
+          "calls": 1520,
+          "self": 4.088399900000001,
+          "cumulative": 46.308956
+        },
+        {
+          "file": "threading.py",
+          "function": "_bootstrap",
+          "calls": 21,
+          "self": 0.020486800000000003,
+          "cumulative": 45.972402100000004
+        },
+        {
+          "file": "threading.py",
+          "function": "_bootstrap_inner",
+          "calls": 21,
+          "self": 0.0013781000000000002,
+          "cumulative": 45.930444
+        },
+        {
+          "file": "threading.py",
+          "function": "run",
+          "calls": 21,
+          "self": 0.00030670000000000003,
+          "cumulative": 45.9036205
+        },
+        {
+          "file": "thread.py",
+          "function": "_worker",
+          "calls": 21,
+          "self": 0.0008869,
+          "cumulative": 45.9030622
+        },
+        {
+          "file": "thread.py",
+          "function": "run",
+          "calls": 1542,
+          "self": 0.6757661,
+          "cumulative": 36.298461100000004
+        },
+        {
+          "file": "engine.py",
+          "function": "save",
+          "calls": 20509,
+          "self": 0.15714050000000002,
+          "cumulative": 27.071279800000003
+        },
+        {
+          "file": "~",
+          "function": "<method 'commit' of 'sqlite3.Connection' objects>",
+          "calls": 71,
+          "self": 20.4548218,
+          "cumulative": 20.4550093
+        },
+        {
+          "file": "~",
+          "function": "<method 'get' of 'dict' objects>",
+          "calls": 171678658,
+          "self": 19.4149143,
+          "cumulative": 19.4149143
+        },
+        {
+          "file": "engine.py",
+          "function": "__init__",
+          "calls": 1,
+          "self": 6.21e-05,
+          "cumulative": 18.917282500000002
+        },
+        {
+          "file": "engine.py",
+          "function": "text_chunks",
+          "calls": 5006,
+          "self": 0.33553,
+          "cumulative": 10.5589689
+        },
+        {
+          "file": "engine.py",
+          "function": "discover",
+          "calls": 1,
+          "self": 1.3774022000000001,
+          "cumulative": 9.6566351
+        },
+        {
+          "file": "engine.py",
+          "function": "verify_groups",
+          "calls": 2,
+          "self": 0.06729460000000001,
+          "cumulative": 5.4184581000000005
+        },
+        {
+          "file": "engine.py",
+          "function": "fingerprint",
+          "calls": 601,
+          "self": 0.06824910000000001,
+          "cumulative": 4.8675310000000005
+        },
+        {
+          "file": "~",
+          "function": "<method 'read' of '_io.TextIOWrapper' objects>",
+          "calls": 5006,
+          "self": 2.1737496000000003,
+          "cumulative": 4.6578311
+        },
+        {
+          "file": "difflib.py",
+          "function": "__init__",
+          "calls": 112115,
+          "self": 0.074023,
+          "cumulative": 4.3353058
+        },
+        {
+          "file": "difflib.py",
+          "function": "set_seqs",
+          "calls": 112115,
+          "self": 0.0887634,
+          "cumulative": 4.2612828
+        },
+        {
+          "file": "difflib.py",
+          "function": "set_seq2",
+          "calls": 112115,
+          "self": 0.0743197,
+          "cumulative": 4.139457800000001
+        },
+        {
+          "file": "difflib.py",
+          "function": "__chain_b",
+          "calls": 112115,
+          "self": 2.3859608000000003,
+          "cumulative": 4.0651381
+        },
+        {
+          "file": "engine.py",
+          "function": "signature",
+          "calls": 24370,
+          "self": 0.10472680000000001,
+          "cumulative": 3.6391195
+        },
+        {
+          "file": "~",
+          "function": "<built-in method nt.stat>",
+          "calls": 24377,
+          "self": 2.6754615000000004,
+          "cumulative": 2.7165467000000003
+        },
+        {
+          "file": "~",
+          "function": "<method 'fetchone' of 'sqlite3.Cursor' objects>",
+          "calls": 40522,
+          "self": 2.2324767000000003,
+          "cumulative": 2.5196881
+        },
+        {
+          "file": "<frozen codecs>",
+          "function": "decode",
+          "calls": 7449,
+          "self": 0.13133060000000002,
+          "cumulative": 2.2551618
+        },
+        {
+          "file": "~",
+          "function": "<built-in method _codecs.utf_8_decode>",
+          "calls": 7338,
+          "self": 2.0835295,
+          "cumulative": 2.0835295
+        },
+        {
+          "file": "difflib.py",
+          "function": "quick_ratio",
+          "calls": 108317,
+          "self": 1.2519601,
+          "cumulative": 2.0172478000000003
+        },
+        {
+          "file": "engine.py",
+          "function": "check",
+          "calls": 428999,
+          "self": 0.39443890000000004,
+          "cumulative": 1.6901687
+        },
+        {
+          "file": "utf_8_sig.py",
+          "function": "_buffer_decode",
+          "calls": 3201,
+          "self": 0.0152279,
+          "cumulative": 1.5890982
+        },
+        {
+          "file": "~",
+          "function": "<method 'encode' of 'str' objects>",
+          "calls": 1873,
+          "self": 1.4914855,
+          "cumulative": 1.4914855
+        },
+        {
+          "file": "engine.py",
+          "function": "finish",
+          "calls": 19704,
+          "self": 0.09104580000000001,
+          "cumulative": 1.3967147000000002
+        },
+        {
+          "file": "threading.py",
+          "function": "wait",
+          "calls": 429020,
+          "self": 0.6128083000000001,
+          "cumulative": 1.2576198
+        },
+        {
+          "file": "engine.py",
+          "function": "encodings",
+          "calls": 601,
+          "self": 0.039297000000000006,
+          "cumulative": 1.1425176000000001
+        },
+        {
+          "file": "engine.py",
+          "function": "name_info",
+          "calls": 20005,
+          "self": 0.2299921,
+          "cumulative": 1.0901274
+        },
+        {
+          "file": "~",
+          "function": "<method 'setdefault' of 'dict' objects>",
+          "calls": 5802511,
+          "self": 0.9295779000000001,
+          "cumulative": 0.9295779000000001
+        }
+      ]
+    },
+    {
+      "version": "v201",
+      "label": "final",
+      "phase": "first",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 0,
+      "cache_misses": 20509,
+      "logical_read_bytes": 40220386755,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 0,
+      "candidate_pairs": 266284,
+      "name_matches": 3798,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 2303,
+      "content_cache_hits": 1441,
+      "content_upper_bound_rejects": 51,
+      "seconds": 227.59336989999792,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 227.76218329999756,
+      "cpu_seconds": 243.03125,
+      "peak_working_set": 177348608,
+      "read_bytes": 43791556894,
+      "write_bytes": 3074286332,
+      "stages": {
+        "discover": 4.7520193999989715,
+        "hash_partial": 0.027346700000634883,
+        "hash_full": 0.7889863000018522,
+        "verify_exact": 0.26942910000070697,
+        "hash_norm": 218.0668286,
+        "verify_norm": 1.0844985999974597,
+        "similar": 2.415232500003185,
+        "auto_select": 0.002907400001276983
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 10,
+        "부분 해시": 1,
+        "전체 해시": 4,
+        "텍스트 정규화": 397,
+        "정규화 검증": 2,
+        "파일명·내용 후보": 4,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v201",
+      "label": "final",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 20509,
+      "cache_misses": 0,
+      "logical_read_bytes": 204056482,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 601,
+      "candidate_pairs": 266284,
+      "name_matches": 3798,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 3798,
+      "content_upper_bound_rejects": 0,
+      "seconds": 9.854143200002,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 11.127018700000917,
+      "cpu_seconds": 10.484375,
+      "peak_working_set": 177348608,
+      "read_bytes": 1857226758,
+      "write_bytes": 175853408,
+      "stages": {
+        "discover": 5.7178846999995585,
+        "hash_partial": 0.008735100000194507,
+        "hash_full": 0.0822613000018464,
+        "verify_exact": 0.21315940000204137,
+        "hash_norm": 0.9898925999987114,
+        "verify_norm": 0.9179483000007167,
+        "similar": 1.8217779000005976,
+        "auto_select": 0.002670800000487361
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 12,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 3,
+        "정규화 검증": 1,
+        "파일명·내용 후보": 4,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v201",
+      "label": "final",
+      "phase": "warm",
+      "profile": true,
+      "trace_sql": true,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 20509,
+      "cache_misses": 0,
+      "logical_read_bytes": 204056482,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 601,
+      "candidate_pairs": 266284,
+      "name_matches": 3798,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 3798,
+      "content_upper_bound_rejects": 0,
+      "seconds": 12.104552200002217,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 13.811676400000579,
+      "cpu_seconds": 13.75,
+      "peak_working_set": 68349952,
+      "read_bytes": 1857242909,
+      "write_bytes": 175878080,
+      "stages": {
+        "discover": 5.605967399998917,
+        "hash_partial": 0.0077399999972840305,
+        "hash_full": 0.07829719999790541,
+        "verify_exact": 0.2524904999991122,
+        "hash_norm": 0.9807736000002478,
+        "verify_norm": 1.0024588000014774,
+        "similar": 4.064950699998008,
+        "auto_select": 0.002689299999474315
+      },
+      "sql": {
+        "BEGIN": 180,
+        "DELETE": 12,
+        "INSERT": 33397,
+        "COMMIT": 180,
+        "SELECT": 21802,
+        "UPDATE": 20850
+      },
+      "sql_stages": {
+        "init": 21,
+        "discover": 20045,
+        "hash_partial": 34,
+        "hash_full": 1170,
+        "verify_exact": 1037,
+        "hash_norm": 19621,
+        "verify_norm": 1305,
+        "similar": 33184,
+        "auto_select": 4
+      },
+      "progress_events": {
+        "파일 탐색": 11,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 3,
+        "정규화 검증": 1,
+        "파일명·내용 후보": 9,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      },
+      "profile_top": [
+        {
+          "file": "engine.py",
+          "function": "scan",
+          "calls": 1,
+          "self": 7.43e-05,
+          "cumulative": 12.104621600000002
+        },
+        {
+          "file": "bench_v201.py",
+          "function": "timed",
+          "calls": 9,
+          "self": 0.0048202,
+          "cumulative": 11.995429900000001
+        },
+        {
+          "file": "engine.py",
+          "function": "discover",
+          "calls": 1,
+          "self": 0.6821750000000001,
+          "cumulative": 5.605951200000001
+        },
+        {
+          "file": "engine.py",
+          "function": "similar",
+          "calls": 1,
+          "self": 0.8698492000000001,
+          "cumulative": 4.0603385
+        },
+        {
+          "file": "engine.py",
+          "function": "name_score",
+          "calls": 246727,
+          "self": 0.22679510000000003,
+          "cumulative": 2.4406577
+        },
+        {
+          "file": "engine.py",
+          "function": "signature",
+          "calls": 23769,
+          "self": 0.0688672,
+          "cumulative": 2.4159196
+        },
+        {
+          "file": "~",
+          "function": "<method 'execute' of 'sqlite3.Connection' objects>",
+          "calls": 28332,
+          "self": 2.0559044,
+          "cumulative": 2.096715
+        },
+        {
+          "file": "~",
+          "function": "<built-in method nt.stat>",
+          "calls": 23773,
+          "self": 1.77652,
+          "cumulative": 1.8577273
+        },
+        {
+          "file": "engine.py",
+          "function": "__init__",
+          "calls": 1,
+          "self": 6.88e-05,
+          "cumulative": 1.6812972000000002
+        },
+        {
+          "file": "threading.py",
+          "function": "join",
+          "calls": 16,
+          "self": 3.18e-05,
+          "cumulative": 1.4963163000000002
+        },
+        {
+          "file": "~",
+          "function": "<method 'join' of '_thread._ThreadHandle' objects>",
+          "calls": 16,
+          "self": 0.00023500000000000002,
+          "cumulative": 1.4960907
+        },
+        {
+          "file": "engine.py",
+          "function": "finish",
+          "calls": 19704,
+          "self": 0.0324363,
+          "cumulative": 1.4446008000000001
+        },
+        {
+          "file": "engine.py",
+          "function": "verify_groups",
+          "calls": 2,
+          "self": 0.0022915,
+          "cumulative": 1.2548446
+        },
+        {
+          "file": "_base.py",
+          "function": "__exit__",
+          "calls": 6,
+          "self": 3.16e-05,
+          "cumulative": 1.2472782
+        },
+        {
+          "file": "thread.py",
+          "function": "shutdown",
+          "calls": 6,
+          "self": 5.13e-05,
+          "cumulative": 1.2472228
+        },
+        {
+          "file": "~",
+          "function": "<method 'get' of '_queue.SimpleQueue' objects>",
+          "calls": 937,
+          "self": 0.12293770000000001,
+          "cumulative": 1.2462799
+        },
+        {
+          "file": "threading.py",
+          "function": "_bootstrap",
+          "calls": 16,
+          "self": 0.0026776,
+          "cumulative": 1.2353447000000002
+        },
+        {
+          "file": "threading.py",
+          "function": "_bootstrap_inner",
+          "calls": 16,
+          "self": 0.0007933,
+          "cumulative": 1.2353336000000001
+        },
+        {
+          "file": "threading.py",
+          "function": "run",
+          "calls": 16,
+          "self": 0.0001908,
+          "cumulative": 1.2344731
+        },
+        {
+          "file": "thread.py",
+          "function": "_worker",
+          "calls": 16,
+          "self": 0.00022300000000000003,
+          "cumulative": 1.2344631000000001
+        },
+        {
+          "file": "difflib.py",
+          "function": "quick_ratio",
+          "calls": 99983,
+          "self": 0.7345433,
+          "cumulative": 1.2107045
+        },
+        {
+          "file": "engine.py",
+          "function": "hashes",
+          "calls": 4,
+          "self": 0.23459100000000002,
+          "cumulative": 1.066753
+        },
+        {
+          "file": "difflib.py",
+          "function": "__init__",
+          "calls": 99983,
+          "self": 0.028223900000000003,
+          "cumulative": 0.9102316
+        },
+        {
+          "file": "engine.py",
+          "function": "name_info",
+          "calls": 20005,
+          "self": 0.18758860000000002,
+          "cumulative": 0.9064736000000001
+        },
+        {
+          "file": "difflib.py",
+          "function": "set_seqs",
+          "calls": 99983,
+          "self": 0.039575900000000004,
+          "cumulative": 0.8820077000000001
+        },
+        {
+          "file": "~",
+          "function": "<method 'commit' of 'sqlite3.Connection' objects>",
+          "calls": 183,
+          "self": 0.8580085000000001,
+          "cumulative": 0.8582898000000001
+        },
+        {
+          "file": "difflib.py",
+          "function": "set_seq2",
+          "calls": 99983,
+          "self": 0.0298337,
+          "cumulative": 0.8302282000000001
+        },
+        {
+          "file": "difflib.py",
+          "function": "__chain_b",
+          "calls": 99983,
+          "self": 0.46408410000000005,
+          "cumulative": 0.8003945
+        },
+        {
+          "file": "engine.py",
+          "function": "check",
+          "calls": 424402,
+          "self": 0.1780719,
+          "cumulative": 0.7562029
+        },
+        {
+          "file": "engine.py",
+          "function": "text_chunks",
+          "calls": 2270,
+          "self": 0.0092998,
+          "cumulative": 0.751587
+        },
+        {
+          "file": "engine.py",
+          "function": "flush",
+          "calls": 154,
+          "self": 0.0005070000000000001,
+          "cumulative": 0.721338
+        },
+        {
+          "file": "thread.py",
+          "function": "run",
+          "calls": 941,
+          "self": 0.013380900000000001,
+          "cumulative": 0.7074195000000001
+        },
+        {
+          "file": "engine.py",
+          "function": "equal_files",
+          "calls": 941,
+          "self": 0.022844200000000002,
+          "cumulative": 0.6635655
+        },
+        {
+          "file": "engine.py",
+          "function": "decoded_chunks",
+          "calls": 2270,
+          "self": 0.011763000000000001,
+          "cumulative": 0.6604309
+        },
+        {
+          "file": "_base.py",
+          "function": "result",
+          "calls": 941,
+          "self": 0.0016956,
+          "cumulative": 0.6595075
+        },
+        {
+          "file": "engine.py",
+          "function": "save",
+          "calls": 20509,
+          "self": 0.0136716,
+          "cumulative": 0.6468726
+        },
+        {
+          "file": "threading.py",
+          "function": "wait",
+          "calls": 127,
+          "self": 0.0035307000000000003,
+          "cumulative": 0.6435425
+        },
+        {
+          "file": "threading.py",
+          "function": "wait",
+          "calls": 424418,
+          "self": 0.24775480000000003,
+          "cumulative": 0.5502642
+        },
+        {
+          "file": "engine.py",
+          "function": "flush",
+          "calls": 20,
+          "self": 0.00022400000000000002,
+          "cumulative": 0.5344587000000001
+        },
+        {
+          "file": "~",
+          "function": "<method 'read' of '_io.TextIOWrapper' objects>",
+          "calls": 2270,
+          "self": 0.31804150000000003,
+          "cumulative": 0.4864834
+        },
+        {
+          "file": "~",
+          "function": "<built-in method nt._path_islink>",
+          "calls": 6945,
+          "self": 0.4608629,
+          "cumulative": 0.4608629
+        },
+        {
+          "file": "~",
+          "function": "<method 'executemany' of 'sqlite3.Connection' objects>",
+          "calls": 4507,
+          "self": 0.3833671,
+          "cumulative": 0.43384700000000004
+        },
+        {
+          "file": "~",
+          "function": "<built-in method nt.scandir>",
+          "calls": 6945,
+          "self": 0.35098110000000005,
+          "cumulative": 0.35098110000000005
+        },
+        {
+          "file": "~",
+          "function": "<built-in method nt._path_isjunction>",
+          "calls": 6945,
+          "self": 0.31496100000000005,
+          "cumulative": 0.31496100000000005
+        },
+        {
+          "file": "~",
+          "function": "<method 'get' of 'dict' objects>",
+          "calls": 2936196,
+          "self": 0.308659,
+          "cumulative": 0.308659
+        }
+      ]
+    },
+    {
+      "version": "v201",
+      "label": "upgrade",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 19908,
+      "cache_misses": 601,
+      "logical_read_bytes": 204056482,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 0,
+      "candidate_pairs": 266284,
+      "name_matches": 3798,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 2303,
+      "content_cache_hits": 1441,
+      "content_upper_bound_rejects": 51,
+      "seconds": 16.22750520000045,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 28.493757399999595,
+      "cpu_seconds": 22.171875,
+      "peak_working_set": 193028096,
+      "read_bytes": 6064144352,
+      "write_bytes": 185778520,
+      "stages": {
+        "discover": 4.545439399997122,
+        "hash_partial": 0.008447299998806557,
+        "hash_full": 0.0556330000035814,
+        "verify_exact": 0.3429634999993141,
+        "hash_norm": 6.831748900000093,
+        "verify_norm": 0.9054007999984606,
+        "similar": 2.234463799999503,
+        "auto_select": 0.002952700000605546
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 9,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 14,
+        "정규화 검증": 1,
+        "파일명·내용 후보": 5,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v201",
+      "label": "final",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": true,
+      "total": 19546,
+      "cache_hits": 19593,
+      "cache_misses": 0,
+      "logical_read_bytes": 194524494,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 34,
+      "cached_decode_errors": 601,
+      "candidate_pairs": 264683,
+      "name_matches": 2312,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 2312,
+      "content_upper_bound_rejects": 0,
+      "seconds": 7.336649900000339,
+      "groups": 2403,
+      "cache_recovered": false,
+      "exact_rows": 69,
+      "group_kinds": {
+        "exact": 23,
+        "name": 413,
+        "normalized": 68,
+        "similar": 1899
+      },
+      "wall_seconds": 15.803740000003017,
+      "cpu_seconds": 10.09375,
+      "peak_working_set": 66019328,
+      "read_bytes": 1846871241,
+      "write_bytes": 171624784,
+      "stages": {
+        "discover": 3.4412282000012056,
+        "hash_partial": 0.0083859999976994,
+        "hash_full": 0.06710079999902518,
+        "verify_exact": 0.034256300001288764,
+        "hash_norm": 0.9561292999969737,
+        "verify_norm": 0.941751899998053,
+        "similar": 1.7772780999985116,
+        "auto_select": 0.001283300000068266
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 7,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 2,
+        "정규화 검증": 1,
+        "파일명·내용 후보": 4,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v1",
+      "label": "downloads_repeat",
+      "phase": "first",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "rows": 637,
+      "exact_rows": 517,
+      "wall_seconds": 3.8353000999995857,
+      "cpu_seconds": 3.890625,
+      "peak_working_set": 68882432,
+      "read_bytes": 269259224,
+      "write_bytes": 0,
+      "stages": {
+        "파일": 2.3162751000018034,
+        "해시": 0.7330961999978172,
+        "이름": 0.7857796999996935
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일": 1,
+        "해시": 21,
+        "이름": 22
+      },
+      "error_categories": {}
+    },
+    {
+      "version": "v1",
+      "label": "downloads_repeat",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "rows": 637,
+      "exact_rows": 517,
+      "wall_seconds": 3.3339395000002696,
+      "cpu_seconds": 3.796875,
+      "peak_working_set": 69795840,
+      "read_bytes": 269248651,
+      "write_bytes": 0,
+      "stages": {
+        "파일": 1.8498522000008961,
+        "해시": 0.5617953999972087,
+        "이름": 0.922158400000626
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일": 1,
+        "해시": 21,
+        "이름": 22
+      },
+      "error_categories": {}
+    },
+    {
+      "version": "v201",
+      "label": "upgrade",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 20509,
+      "cache_misses": 0,
+      "logical_read_bytes": 204056482,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 601,
+      "candidate_pairs": 266284,
+      "name_matches": 3798,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 3798,
+      "content_upper_bound_rejects": 0,
+      "seconds": 8.288144400001329,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 17.4862334999998,
+      "cpu_seconds": 11.84375,
+      "peak_working_set": 68382720,
+      "read_bytes": 1859004189,
+      "write_bytes": 175931568,
+      "stages": {
+        "discover": 4.309285700001055,
+        "hash_partial": 0.008271300001069903,
+        "hash_full": 0.0809525000040594,
+        "verify_exact": 0.22688579999885405,
+        "hash_norm": 0.9332881000009365,
+        "verify_norm": 0.8827997999978834,
+        "similar": 1.7327573000002303,
+        "auto_select": 0.0029146999986551236
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 9,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 3,
+        "정규화 검증": 1,
+        "파일명·내용 후보": 4,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    },
+    {
+      "version": "v201",
+      "label": "upgrade",
+      "phase": "warm",
+      "profile": false,
+      "trace_sql": false,
+      "exclude_dev": false,
+      "total": 20005,
+      "cache_hits": 20509,
+      "cache_misses": 0,
+      "logical_read_bytes": 204056482,
+      "errors": 601,
+      "skipped_links": 0,
+      "excluded_dirs": 0,
+      "cached_decode_errors": 601,
+      "candidate_pairs": 266284,
+      "name_matches": 3798,
+      "name_ratio_calls": 38,
+      "content_ratio_calls": 0,
+      "content_cache_hits": 3798,
+      "content_upper_bound_rejects": 0,
+      "seconds": 8.463698499999737,
+      "groups": 3946,
+      "cache_recovered": false,
+      "exact_rows": 517,
+      "group_kinds": {
+        "exact": 80,
+        "name": 1675,
+        "normalized": 68,
+        "similar": 2123
+      },
+      "wall_seconds": 9.718531899998197,
+      "cpu_seconds": 10.125,
+      "peak_working_set": 69443584,
+      "read_bytes": 1859041286,
+      "write_bytes": 175976624,
+      "stages": {
+        "discover": 4.658015799999703,
+        "hash_partial": 0.010451499998453073,
+        "hash_full": 0.09144899999955669,
+        "verify_exact": 0.2351976999998442,
+        "hash_norm": 0.9816317999975581,
+        "verify_norm": 0.9434040999985882,
+        "similar": 1.4453854999992473,
+        "auto_select": 0.0017745999975886662
+      },
+      "sql": {},
+      "sql_stages": {},
+      "progress_events": {
+        "파일 탐색": 10,
+        "부분 해시": 1,
+        "전체 해시": 2,
+        "텍스트 정규화": 3,
+        "정규화 검증": 1,
+        "파일명·내용 후보": 3,
+        "완료": 1
+      },
+      "error_categories": {
+        "binary_nul": 388,
+        "invalid_encoding": 213
+      }
+    }
+  ]
+}

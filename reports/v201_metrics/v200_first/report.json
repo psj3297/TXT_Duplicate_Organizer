@@ -1,0 +1,379 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.2.0",
+  "unix_time": 1796208275,
+  "os": "windows",
+  "arch": "x86_64",
+  "logical_cpus": 12,
+  "mode": "exit",
+  "runs_per_variant": 1,
+  "duration_seconds": 180,
+  "sample_ms": 100,
+  "warmup_per_variant": 0,
+  "cooldown_ms": 300,
+  "regression_threshold_pct": 10.0,
+  "valid_old": 1,
+  "valid_new": 1,
+  "comparison_complete": true,
+  "old": {
+    "exe": "python.exe",
+    "cwd": "<project>",
+    "argument_count": 6,
+    "exe_bytes": 254696
+  },
+  "new": {
+    "exe": "python.exe",
+    "cwd": "<project>",
+    "argument_count": 6,
+    "exe_bytes": 254696
+  },
+  "metrics": [
+    {
+      "name": "process_launch_ms",
+      "unit": "ms",
+      "old": {
+        "n": 1,
+        "mean": 12.7905,
+        "median": 12.7905,
+        "min": 12.7905,
+        "max": 12.7905,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 32.665800000000004,
+        "median": 32.665800000000004,
+        "min": 32.665800000000004,
+        "max": 32.665800000000004,
+        "stddev_sample": null
+      },
+      "change_pct": 155.39111058989096,
+      "assessment": "regression"
+    },
+    {
+      "name": "elapsed_ms",
+      "unit": "ms",
+      "old": {
+        "n": 1,
+        "mean": 29102.0404,
+        "median": 29102.0404,
+        "min": 29102.0404,
+        "max": 29102.0404,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 23599.9801,
+        "median": 23599.9801,
+        "min": 23599.9801,
+        "max": 23599.9801,
+        "stddev_sample": null
+      },
+      "change_pct": -18.90609807551501,
+      "assessment": "improvement"
+    },
+    {
+      "name": "cpu_time_ms",
+      "unit": "ms",
+      "old": {
+        "n": 1,
+        "mean": 29250.0,
+        "median": 29250.0,
+        "min": 29250.0,
+        "max": 29250.0,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 24687.5,
+        "median": 24687.5,
+        "min": 24687.5,
+        "max": 24687.5,
+        "stddev_sample": null
+      },
+      "change_pct": -15.598290598290598,
+      "assessment": "improvement"
+    },
+    {
+      "name": "cpu_avg_pct",
+      "unit": "%",
+      "old": {
+        "n": 1,
+        "mean": 8.375701382092782,
+        "median": 8.375701382092782,
+        "min": 8.375701382092782,
+        "max": 8.375701382092782,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 8.717344921264008,
+        "median": 8.717344921264008,
+        "min": 8.717344921264008,
+        "max": 8.717344921264008,
+        "stddev_sample": null
+      },
+      "change_pct": 4.078984237686158,
+      "assessment": "within_threshold"
+    },
+    {
+      "name": "cpu_peak_sample_pct",
+      "unit": "%",
+      "old": {
+        "n": 1,
+        "mean": 15.451595068634406,
+        "median": 15.451595068634406,
+        "min": 15.451595068634406,
+        "max": 15.451595068634406,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 17.157427930959116,
+        "median": 17.157427930959116,
+        "min": 17.157427930959116,
+        "max": 17.157427930959116,
+        "stddev_sample": null
+      },
+      "change_pct": 11.03984963848441,
+      "assessment": "regression"
+    },
+    {
+      "name": "working_set_avg_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 1,
+        "mean": 97.6828007518797,
+        "median": 97.6828007518797,
+        "min": 97.6828007518797,
+        "max": 97.6828007518797,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 116.42801339285714,
+        "median": 116.42801339285714,
+        "min": 116.42801339285714,
+        "max": 116.42801339285714,
+        "stddev_sample": null
+      },
+      "change_pct": 19.18988040544766,
+      "assessment": "regression"
+    },
+    {
+      "name": "working_set_peak_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 1,
+        "mean": 133.3828125,
+        "median": 133.3828125,
+        "min": 133.3828125,
+        "max": 133.3828125,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 149.796875,
+        "median": 149.796875,
+        "min": 149.796875,
+        "max": 149.796875,
+        "stddev_sample": null
+      },
+      "change_pct": 12.30598020265917,
+      "assessment": "regression"
+    },
+    {
+      "name": "private_commit_avg_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 1,
+        "mean": 77.21076127819549,
+        "median": 77.21076127819549,
+        "min": 77.21076127819549,
+        "max": 77.21076127819549,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 96.7811779953917,
+        "median": 96.7811779953917,
+        "min": 96.7811779953917,
+        "max": 96.7811779953917,
+        "stddev_sample": null
+      },
+      "change_pct": 25.346747517075634,
+      "assessment": "regression"
+    },
+    {
+      "name": "private_commit_peak_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 1,
+        "mean": 111.84765625,
+        "median": 111.84765625,
+        "min": 111.84765625,
+        "max": 111.84765625,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 128.90625,
+        "median": 128.90625,
+        "min": 128.90625,
+        "max": 128.90625,
+        "stddev_sample": null
+      },
+      "change_pct": 15.251632731463696,
+      "assessment": "regression"
+    },
+    {
+      "name": "job_peak_commit_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 1,
+        "mean": 114.58984375,
+        "median": 114.58984375,
+        "min": 114.58984375,
+        "max": 114.58984375,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 133.15625,
+        "median": 133.15625,
+        "min": 133.15625,
+        "max": 133.15625,
+        "stddev_sample": null
+      },
+      "change_pct": 16.202488494971877,
+      "assessment": "regression"
+    },
+    {
+      "name": "io_read_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 1,
+        "mean": 4958.072736740112,
+        "median": 4958.072736740112,
+        "min": 4958.072736740112,
+        "max": 4958.072736740112,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 4233.12563419342,
+        "median": 4233.12563419342,
+        "min": 4233.12563419342,
+        "max": 4233.12563419342,
+        "stddev_sample": null
+      },
+      "change_pct": -14.62155036925372,
+      "assessment": "improvement"
+    },
+    {
+      "name": "io_write_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 1,
+        "mean": 469.04629039764404,
+        "median": 469.04629039764404,
+        "min": 469.04629039764404,
+        "max": 469.04629039764404,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 191.74876308441162,
+        "median": 191.74876308441162,
+        "min": 191.74876308441162,
+        "max": 191.74876308441162,
+        "stddev_sample": null
+      },
+      "change_pct": -59.11943724747242,
+      "assessment": "improvement"
+    },
+    {
+      "name": "exe_bytes",
+      "unit": "bytes",
+      "old": {
+        "n": 1,
+        "mean": 254696.0,
+        "median": 254696.0,
+        "min": 254696.0,
+        "max": 254696.0,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 254696.0,
+        "median": 254696.0,
+        "min": 254696.0,
+        "max": 254696.0,
+        "stddev_sample": null
+      },
+      "change_pct": 0.0,
+      "assessment": "within_threshold"
+    }
+  ],
+  "runs": [
+    {
+      "variant": "old",
+      "round": 1,
+      "warmup": false,
+      "status": "exited",
+      "root_exit_code": 0,
+      "error": null,
+      "process_launch_ms": 12.7905,
+      "elapsed_ms": 29102.0404,
+      "cpu_time_ms": 29250.0,
+      "cpu_avg_pct": 8.375701382092782,
+      "cpu_peak_sample_pct": 15.451595068634406,
+      "working_set_avg_mib": 97.6828007518797,
+      "working_set_peak_mib": 133.3828125,
+      "private_commit_avg_mib": 77.21076127819549,
+      "private_commit_peak_mib": 111.84765625,
+      "job_peak_commit_mib": 114.58984375,
+      "io_read_mib": 4958.072736740112,
+      "io_write_mib": 469.04629039764404,
+      "processes_total": 3,
+      "samples_total": 266,
+      "memory_samples_valid": 266,
+      "memory_samples_incomplete": 0
+    },
+    {
+      "variant": "new",
+      "round": 1,
+      "warmup": false,
+      "status": "exited",
+      "root_exit_code": 0,
+      "error": null,
+      "process_launch_ms": 32.665800000000004,
+      "elapsed_ms": 23599.9801,
+      "cpu_time_ms": 24687.5,
+      "cpu_avg_pct": 8.717344921264008,
+      "cpu_peak_sample_pct": 17.157427930959116,
+      "working_set_avg_mib": 116.42801339285714,
+      "working_set_peak_mib": 149.796875,
+      "private_commit_avg_mib": 96.7811779953917,
+      "private_commit_peak_mib": 128.90625,
+      "job_peak_commit_mib": 133.15625,
+      "io_read_mib": 4233.12563419342,
+      "io_write_mib": 191.74876308441162,
+      "processes_total": 3,
+      "samples_total": 217,
+      "memory_samples_valid": 217,
+      "memory_samples_incomplete": 0
+    }
+  ],
+  "notes": [
+    "Process launch is CreateProcess + job assignment + resume, NOT GUI-ready time.",
+    "CPU percent normalized by benchmark-visible logical CPU count; job CPU includes exited child processes.",
+    "Working set is sum of per-process resident pages; shared pages may be counted more than once.",
+    "Memory averages and peaks are sampled, not exact; any incomplete live memory sample disables sampled memory summary for that run.",
+    "Private commit and job peak commit are not physical RAM. I/O counts include non-disk I/O.",
+    "Fixed mode requires tree to remain active at deadline; exit mode requires clean root exit before deadline. Child exit codes are not checked.",
+    "Timeout, cancellation and error cleanup may force-kill job members; only use disposable test data.",
+    "No workload replay or correctness checking. Threshold alerts are heuristic, not statistical significance.",
+    "Arguments omitted from report to avoid exposing secrets. Paths are recorded locally."
+  ]
+}

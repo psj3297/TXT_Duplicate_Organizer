@@ -1,0 +1,3 @@
+variant,round,warmup,status,root_exit_code,error,process_launch_ms,elapsed_ms,cpu_time_ms,cpu_avg_pct,cpu_peak_sample_pct,working_set_avg_mib,working_set_peak_mib,private_commit_avg_mib,private_commit_peak_mib,job_peak_commit_mib,io_read_mib,io_write_mib,processes_total,samples_total,memory_samples_valid,memory_samples_incomplete
+old,1,false,exited,0,,24.8295,7055.8521,5390.625,6.366612333044793,11.931816446281248,81.88161057692308,120.4921875,61.11418269230769,98.54296875,106.48828125,1190.4544401168823,282.622314453125,3,65,65,0
+new,1,false,exited,0,,23.0562,1291.2805,796.875,5.142666523656168,7.785585231853482,36.52450284090909,49.41015625,17.05184659090909,26.9765625,31.859375,120.1368818283081,6.575461387634277,3,11,11,0

@@ -1,0 +1,118 @@
+{
+  "exe_name": "TXT_Duplicate_Organizer_v2.0.1.exe",
+  "bytes": 14009921,
+  "sha256": "c837c605ea2cd134bc2c850055bb375ecc6e25addceca7442d20f038f72cae24",
+  "runs": [
+    {
+      "repeat": 0,
+      "window_detected_seconds": 2.7257888999993156,
+      "process_lifetime_seconds": 4.823657099997945,
+      "version": "2.0.1",
+      "tk": "8.6.15",
+      "ready_seconds": 0.9896974999974191,
+      "frozen": true,
+      "native_scorer": true,
+      "scan": {
+        "total": 3,
+        "cache_hits": 0,
+        "cache_misses": 6,
+        "logical_read_bytes": 645,
+        "errors": 0,
+        "skipped_links": 0,
+        "excluded_dirs": 0,
+        "cached_decode_errors": 0,
+        "candidate_pairs": 0,
+        "name_matches": 0,
+        "name_ratio_calls": 0,
+        "content_ratio_calls": 0,
+        "content_cache_hits": 0,
+        "content_upper_bound_rejects": 0,
+        "seconds": 0.021607000002404675,
+        "groups": 2,
+        "cache_recovered": false
+      },
+      "dry_run": {
+        "dry_run": true,
+        "moved": 0,
+        "validated": 1,
+        "failed": 0
+      },
+      "recycle_backend_import": true,
+      "recycle_veto": true
+    },
+    {
+      "repeat": 1,
+      "window_detected_seconds": 1.9578820999995514,
+      "process_lifetime_seconds": 4.055255600000237,
+      "version": "2.0.1",
+      "tk": "8.6.15",
+      "ready_seconds": 0.9155548999988241,
+      "frozen": true,
+      "native_scorer": true,
+      "scan": {
+        "total": 3,
+        "cache_hits": 0,
+        "cache_misses": 6,
+        "logical_read_bytes": 645,
+        "errors": 0,
+        "skipped_links": 0,
+        "excluded_dirs": 0,
+        "cached_decode_errors": 0,
+        "candidate_pairs": 0,
+        "name_matches": 0,
+        "name_ratio_calls": 0,
+        "content_ratio_calls": 0,
+        "content_cache_hits": 0,
+        "content_upper_bound_rejects": 0,
+        "seconds": 0.01664330000130576,
+        "groups": 2,
+        "cache_recovered": false
+      },
+      "dry_run": {
+        "dry_run": true,
+        "moved": 0,
+        "validated": 1,
+        "failed": 0
+      },
+      "recycle_backend_import": true,
+      "recycle_veto": true
+    },
+    {
+      "repeat": 2,
+      "window_detected_seconds": 2.0434674000025552,
+      "process_lifetime_seconds": 3.9122128000017256,
+      "version": "2.0.1",
+      "tk": "8.6.15",
+      "ready_seconds": 1.0295775999984471,
+      "frozen": true,
+      "native_scorer": true,
+      "scan": {
+        "total": 3,
+        "cache_hits": 0,
+        "cache_misses": 6,
+        "logical_read_bytes": 645,
+        "errors": 0,
+        "skipped_links": 0,
+        "excluded_dirs": 0,
+        "cached_decode_errors": 0,
+        "candidate_pairs": 0,
+        "name_matches": 0,
+        "name_ratio_calls": 0,
+        "content_ratio_calls": 0,
+        "content_cache_hits": 0,
+        "content_upper_bound_rejects": 0,
+        "seconds": 0.02386850000038976,
+        "groups": 2,
+        "cache_recovered": false
+      },
+      "dry_run": {
+        "dry_run": true,
+        "moved": 0,
+        "validated": 1,
+        "failed": 0
+      },
+      "recycle_backend_import": true,
+      "recycle_veto": true
+    }
+  ]
+}
