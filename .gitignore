@@ -1,0 +1,16 @@
+.venv*/
+.idea/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db*
+*.sqlite*
+*.exe
+*.spec
+build*/
+dist*/
+.bench*/
+.test*/
+reports/*local*
+reports/original_integrity.json
+reports/*raw*.json
