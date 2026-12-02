@@ -1,0 +1,423 @@
+"""Disk-backed, bounded, conservative duplicate detector."""
+from __future__ import annotations
+import codecs
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+import difflib
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import sqlite3
+import stat
+import threading
+import time
+import uuid
+
+CHUNK = 1024 * 1024
+PARTIAL_MIN = 1024 * 1024
+SAMPLE = 16384
+SCHEMA = 2
+
+class Cancelled(Exception):
+    pass
+
+class Control:
+    def __init__(self):
+        self.cancelled = threading.Event()
+        self.running = threading.Event()
+        self.running.set()
+
+    def check(self):
+        while not self.running.wait(.1):
+            if self.cancelled.is_set():
+                raise Cancelled('검사가 취소되었습니다. 재검사 시 캐시를 재사용합니다.')
+        if self.cancelled.is_set():
+            raise Cancelled('검사가 취소되었습니다.')
+
+    def cancel(self):
+        self.cancelled.set()
+        self.running.set()
+
+def signature(path):
+    s = os.stat(path, follow_symlinks=False)
+    if not stat.S_ISREG(s.st_mode) or getattr(s, 'st_file_attributes', 0) & 0x400:
+        raise OSError('심볼릭 링크 또는 reparse point는 처리하지 않습니다.')
+    return (s.st_size, s.st_mtime_ns, s.st_ctime_ns, str(s.st_dev), str(s.st_ino))
+
+def row_sig(row):
+    return tuple(row[k] for k in ('size','mtime','ctime','dev','ino'))
+
+VOLUME = re.compile(r'(\d+)(?:\s*[~\-.,]\s*(\d+))?\s*(권|부|화|편|회)')
+DATE = re.compile(r'\d{2,4}[.\-]\d{1,2}[.\-]\d{1,2}')
+
+def name_info(path):
+    name = Path(path).stem.lower()
+    edition = tuple(word for word in ('외전','번외','개정판','합본','단행본') if word in name)
+    volumes = [(m[2], int(m[0]), int(m[1] or m[0])) for m in VOLUME.findall(name)]
+    name = DATE.sub('', name)
+    for word in ('[무협]','[판타지]','[로판]','[현판]','[현대]','[sf]','[bl]',
+                 '(완결)','[완결]','완결','(완)','[완]','[텍본]','텍본','[txt]','完'):
+        name = name.replace(word, '')
+    name = VOLUME.sub('', name)
+    if not volumes:
+        match = re.search(r'(\d+)[\s\]\)_.-]*$', name)
+        if match:
+            volumes = [('번호', int(match[1]), int(match[1]))]
+            name = name[:match.start()]
+    normalized = re.sub(r'[^가-힣a-z0-9]', '', name)
+    return normalized, json.dumps((volumes, edition), ensure_ascii=False)
+
+def encodings(path):
+    with open(path, 'rb') as f:
+        head = f.read(8192)
+    if head.startswith(codecs.BOM_UTF8):
+        return ['utf-8-sig']
+    if head.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return ['utf-16']
+    zeros_even, zeros_odd = head[::2].count(0), head[1::2].count(0)
+    if head and (head.count(b'\0') > len(head) // 5 or
+                 max(zeros_even, zeros_odd) >= 2 and max(zeros_even, zeros_odd) > 3 * min(zeros_even, zeros_odd)):
+        return ['utf-16-be' if head[::2].count(0) > head[1::2].count(0) else 'utf-16-le']
+    return ['utf-8', 'cp949']
+
+def text_chunks(path, encoding, control):
+    with open(path, 'r', encoding=encoding, errors='strict', newline=None) as f:
+        while True:
+            control.check()
+            chunk = f.read(CHUNK // 4)
+            if not chunk:
+                break
+            if '\x00' in chunk:
+                raise UnicodeError('NUL을 포함하는 바이너리/미지원 텍스트')
+            yield chunk
+
+def fingerprint(row, kind, control):
+    path = row['path']; before = row_sig(row)
+    if signature(path) != before:
+        raise OSError('검사 중 파일 변경')
+    read = 0
+    encoding = ''; sample = ''; tail = ''
+    if kind == 'norm':
+        error = None
+        for encoding in encodings(path):
+            h = hashlib.sha256(); sample = ''; tail = ''
+            try:
+                for chunk in text_chunks(path, encoding, control):
+                    h.update(chunk.encode('utf-8'))
+                    sample = (sample + chunk[:SAMPLE])[:SAMPLE]
+                    tail = (tail + chunk)[-SAMPLE:]
+                break
+            except UnicodeError as exc:
+                error = exc
+        else:
+            raise UnicodeError(f'엄격한 디코딩 실패: {error}')
+        read = before[0]
+        sample += '\n…\n' + tail
+    else:
+        h = hashlib.sha256()
+        with open(path, 'rb') as f:
+            offsets = (0, max(0, before[0] // 2 - 32768), max(0, before[0] - 65536))
+            if kind == 'partial':
+                for offset in offsets:
+                    control.check(); f.seek(offset)
+                    block = f.read(65536); read += len(block); h.update(block)
+            else:
+                while True:
+                    control.check(); block = f.read(CHUNK)
+                    if not block:
+                        break
+                    read += len(block); h.update(block)
+    if signature(path) != before:
+        raise OSError('읽는 동안 파일 변경')
+    return h.hexdigest(), encoding, sample, read
+
+def equal_files(a, b, control, normalized=False):
+    if signature(a['path']) != row_sig(a) or signature(b['path']) != row_sig(b):
+        raise OSError('비교 전 파일 변경')
+    count = 0
+    if normalized:
+        from itertools import zip_longest
+        equal = True
+        for x, y in zip_longest(text_chunks(a['path'], a['encoding'], control),
+                               text_chunks(b['path'], b['encoding'], control)):
+            if x != y:
+                equal = False; break
+        count = a['size'] + b['size']
+    else:
+        equal = True
+        with open(a['path'], 'rb') as fa, open(b['path'], 'rb') as fb:
+            while True:
+                control.check(); x = fa.read(CHUNK); y = fb.read(CHUNK)
+                count += len(x) + len(y)
+                if x != y:
+                    equal = False; break
+                if not x:
+                    break
+    if signature(a['path']) != row_sig(a) or signature(b['path']) != row_sig(b):
+        raise OSError('비교 중 파일 변경')
+    return equal, count
+
+@dataclass
+class Options:
+    mode: str = 'novel'
+    extensions: str = '.txt'
+    threshold: float = .88
+    tolerance: float = .01
+    workers: int = 1
+    partial_min: int = PARTIAL_MIN
+
+    def validate(self):
+        if self.mode not in ('novel', 'all', 'custom'):
+            raise ValueError('잘못된 검사 모드')
+        if not .5 <= self.threshold <= 1 or not 0 <= self.tolerance <= .5:
+            raise ValueError('유사도는 50~100%, 크기 오차는 0~50%입니다.')
+        if not 1 <= self.workers <= 32:
+            raise ValueError('스레드는 1~32개입니다.')
+
+class Engine:
+    def __init__(self, database, options=None, control=None, progress=None):
+        self.path = Path(database)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.options = options or Options(); self.options.validate()
+        self.control = control or Control(); self.progress = progress or (lambda x: None)
+        self.metrics = {'total':0, 'cache_hits':0, 'cache_misses':0, 'logical_read_bytes':0, 'errors':0, 'skipped_links':0}
+        self.started = time.perf_counter(); self.last_emit = 0
+        self.stage = None; self.stage_started = self.started
+        self.recovered = False
+        try:
+            self.db = sqlite3.connect(self.path)
+            if self.db.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
+                raise sqlite3.DatabaseError('cache integrity')
+        except sqlite3.DatabaseError:
+            self.db.close()
+            suffix = '.corrupt-' + uuid.uuid4().hex
+            for extra in ('', '-wal', '-shm'):
+                file = Path(str(self.path) + extra)
+                if file.exists():
+                    file.rename(str(file) + suffix)
+            self.db = sqlite3.connect(self.path); self.recovered = True
+        self.db.row_factory = sqlite3.Row
+        self.db.execute('PRAGMA journal_mode=WAL'); self.db.execute('PRAGMA synchronous=FULL')
+        self.db.execute('PRAGMA cache_size=-16384'); self.db.execute('PRAGMA temp_store=FILE')
+        version = self.db.execute('PRAGMA user_version').fetchone()[0]
+        if version not in (0, SCHEMA):
+            self.db.close()
+            raise RuntimeError('지원하지 않는 캐시 버전: 별도 DB를 선택하세요.')
+        self.db.executescript('''
+        CREATE TABLE IF NOT EXISTS cache(path TEXT, sig TEXT, kind TEXT, digest TEXT, encoding TEXT, sample TEXT,
+          PRIMARY KEY(path,kind));
+        CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY, path TEXT UNIQUE, size INTEGER, mtime INTEGER,
+          ctime INTEGER, dev TEXT, ino TEXT, name TEXT, semantic TEXT, partial TEXT, full TEXT, norm TEXT,
+          encoding TEXT, sample TEXT, exact_root INTEGER, norm_root INTEGER, valid INTEGER DEFAULT 1);
+        CREATE INDEX IF NOT EXISTS f_identity ON files(dev,ino);
+        CREATE INDEX IF NOT EXISTS f_size ON files(size);
+        CREATE INDEX IF NOT EXISTS f_full ON files(size,full);
+        CREATE INDEX IF NOT EXISTS f_norm ON files(semantic,norm);
+        CREATE INDEX IF NOT EXISTS f_name ON files(semantic,size);
+        CREATE TABLE IF NOT EXISTS groups(gid INTEGER PRIMARY KEY,kind TEXT,confidence REAL,reason TEXT);
+        CREATE TABLE IF NOT EXISTS members(gid INTEGER,fid INTEGER,PRIMARY KEY(gid,fid));
+        CREATE INDEX IF NOT EXISTS m_file ON members(fid);
+        CREATE TABLE IF NOT EXISTS selected(fid INTEGER PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS issues(path TEXT,reason TEXT);
+        CREATE TABLE IF NOT EXISTS state(key TEXT PRIMARY KEY,value TEXT);
+        ''')
+        self.db.execute(f'PRAGMA user_version={SCHEMA}'); self.db.commit()
+
+    def close(self):
+        self.db.commit(); self.db.close()
+
+    def issue(self, path, exc):
+        self.metrics['errors'] += 1
+        self.db.execute('INSERT INTO issues VALUES(?,?)', (str(path), str(exc)))
+
+    def emit(self, stage, done=0, total=0, force=False):
+        now = time.perf_counter()
+        if stage != self.stage:
+            self.stage = stage; self.stage_started = now
+        if force or now - self.last_emit > .2:
+            self.last_emit = now
+            elapsed = now - self.started
+            self.progress({**self.metrics, 'stage':stage, 'done':done, 'stage_total':total,
+                           'elapsed':elapsed, 'rate':done/max(now-self.stage_started,.001),
+                           'eta':None if not done or not total else (now-self.stage_started) * (total-done)/done})
+
+    def discover(self, roots):
+        ext = {'.' + e.strip().lower().lstrip('.') for e in self.options.extensions.replace(';', ',').split(',') if e.strip()}
+        stack = []
+        roots = sorted(set(os.path.abspath(r) for r in roots), key=len)
+        unique = []
+        for root in roots:
+            if not any(os.path.commonpath([root, prev]) == prev for prev in unique if os.path.splitdrive(root)[0] == os.path.splitdrive(prev)[0]):
+                unique.append(root)
+        stack.extend(unique)
+        while stack:
+            self.control.check(); folder = stack.pop()
+            try:
+                if os.path.islink(folder) or (os.name == 'nt' and os.path.isjunction(folder)):
+                    self.metrics['skipped_links'] += 1; continue
+                with os.scandir(folder) as entries:
+                    for entry in entries:
+                        self.control.check()
+                        try:
+                            if entry.is_symlink() or (os.name == 'nt' and entry.is_junction()):
+                                self.metrics['skipped_links'] += 1; continue
+                            if entry.is_dir(follow_symlinks=False):
+                                stack.append(entry.path); continue
+                            suffix = Path(entry.name).suffix.lower()
+                            if self.options.mode == 'novel' and suffix != '.txt': continue
+                            if self.options.mode == 'custom' and suffix not in ext: continue
+                            if os.path.abspath(entry.path).startswith(str(self.path.resolve())): continue
+                            sig = signature(entry.path)
+                            if sig[-1] != '0' and self.db.execute('SELECT 1 FROM files WHERE dev=? AND ino=?', sig[-2:]).fetchone():
+                                self.metrics['skipped_links'] += 1; continue
+                            name, semantic = name_info(entry.name)
+                            self.db.execute('INSERT OR IGNORE INTO files(path,size,mtime,ctime,dev,ino,name,semantic) VALUES(?,?,?,?,?,?,?,?)', (os.path.abspath(entry.path), *sig, name, semantic))
+                            self.metrics['total'] += 1
+                            if self.metrics['total'] % 1000 == 0: self.db.commit()
+                            self.emit('파일 탐색', self.metrics['total'])
+                        except OSError as exc: self.issue(entry.path, exc)
+            except OSError as exc: self.issue(folder, exc)
+        self.db.commit()
+
+    def hashes(self, query, kind):
+        total = self.db.execute('SELECT COUNT(*) FROM (' + query + ')').fetchone()[0]
+        done = 0; pending = deque()
+        def save(row, result=None, error=None, cached=False):
+            nonlocal done
+            done += 1
+            if error:
+                self.issue(row['path'], error)
+                if kind != 'norm': self.db.execute('UPDATE files SET valid=0 WHERE id=?', (row['id'],))
+                return
+            digest, encoding, sample, read = result
+            self.metrics['logical_read_bytes'] += read
+            if not cached:
+                self.db.execute('INSERT OR REPLACE INTO cache VALUES(?,?,?,?,?,?)',
+                    (row['path'], json.dumps(row_sig(row)), kind, digest, encoding, sample))
+            self.db.execute(f'UPDATE files SET {kind}=? WHERE id=?', (digest,row['id']))
+            if kind == 'norm':
+                self.db.execute('UPDATE files SET encoding=?,sample=? WHERE id=?', (encoding,sample,row['id']))
+            if done % 500 == 0: self.db.commit()
+            self.emit({'partial':'부분 해시','full':'전체 해시','norm':'텍스트 정규화'}[kind], done,total)
+        def finish():
+            row, future = pending.popleft()
+            try: result = future.result()
+            except Cancelled: raise
+            except (OSError, UnicodeError) as exc: save(row,error=exc)
+            else: save(row,result)
+        with ThreadPoolExecutor(max_workers=self.options.workers) as pool:
+            for item in self.db.execute(query):
+                self.control.check(); row = dict(item)
+                cached = self.db.execute('SELECT * FROM cache WHERE path=? AND kind=? AND sig=?', (row['path'], kind, json.dumps(row_sig(row)))).fetchone()
+                if cached:
+                    self.metrics['cache_hits'] += 1
+                    save(row,(cached['digest'],cached['encoding'],cached['sample'],0),cached=True)
+                else:
+                    self.metrics['cache_misses'] += 1
+                    pending.append((row,pool.submit(fingerprint,row,kind,self.control)))
+                    if len(pending) >= self.options.workers * 2: finish()
+            while pending: finish()
+        self.db.commit(); self.emit(kind,done,total,True)
+
+    def add_group(self, kind, ids, reason, confidence=1.):
+        gid = self.db.execute('INSERT INTO groups(kind,confidence,reason) VALUES(?,?,?)',(kind,confidence,reason)).lastrowid
+        self.db.executemany('INSERT INTO members VALUES(?,?)', ((gid,i) for i in ids))
+        return gid
+
+    def verify_groups(self, normalized=False):
+        col = 'norm' if normalized else 'full'
+        keycol = 'semantic' if normalized else 'size'
+        previous = None; reps = []
+        query = f'SELECT * FROM files WHERE valid=1 AND {col} IS NOT NULL ORDER BY {keycol},{col},id'
+        for item in self.db.execute(query):
+            self.control.check(); row = dict(item); key = (row[keycol],row[col])
+            if key != previous: previous = key; reps = []
+            matched = False
+            for rep in reps:
+                try:
+                    equal, count = equal_files(rep['row'],row,self.control,normalized)
+                    self.metrics['logical_read_bytes'] += count
+                    if not equal: continue
+                    if rep['gid'] is None:
+                        rep['gid'] = self.add_group('normalized' if normalized else 'exact', [rep['row']['id']],
+                             '엄격한 디코딩·줄바꿈 정규화 후 전체 비교' if normalized else 'SHA-256 + 전체 바이트 검증')
+                    self.db.execute('INSERT INTO members VALUES(?,?)',(rep['gid'],row['id']))
+                    rootcol = 'norm_root' if normalized else 'exact_root'
+                    self.db.execute(f'UPDATE files SET {rootcol}=? WHERE id IN (?,?)',(rep['row']['id'],rep['row']['id'],row['id']))
+                    matched = True; break
+                except (OSError, UnicodeError) as exc:
+                    self.issue(row['path'],exc)
+                    self.db.execute('UPDATE files SET valid=0 WHERE id=?',(row['id'],)); matched = True; break
+            if not matched: reps.append({'row':row,'gid':None})
+            self.emit('정규화 검증' if normalized else '바이트 검증',row['id'],self.metrics['total'])
+        self.db.commit()
+
+    def similar(self):
+        threshold = self.options.threshold; tolerance = self.options.tolerance
+        for a in self.db.execute('SELECT * FROM files WHERE valid=1 ORDER BY id'):
+            self.control.check()
+            if not a['name']: continue
+            low = math.ceil(a['size'] * (1-tolerance)); high = math.floor(a['size'] / (1-tolerance))
+            for b in self.db.execute('SELECT * FROM files WHERE semantic=? AND size BETWEEN ? AND ? AND id>? AND valid=1', (a['semantic'],low,high,a['id'])):
+                self.control.check()
+                if a['exact_root'] and a['exact_root'] == b['exact_root']: continue
+                if a['norm_root'] and a['norm_root'] == b['norm_root']: continue
+                length = len(a['name']) + len(b['name'])
+                if not length or 2*min(len(a['name']),len(b['name'])) / length < threshold: continue
+                matcher = difflib.SequenceMatcher(None,a['name'],b['name'])
+                if matcher.quick_ratio() < threshold: continue
+                score = matcher.ratio()
+                if score < threshold: continue
+                kind = 'name'; reason = f'파일명 유사도 {score:.1%}; 회차·판본 일치. 내용 동일 보장 없음'
+                if self.options.mode == 'novel' and a['sample'] and b['sample']:
+                    content = difflib.SequenceMatcher(None,a['sample'],b['sample']).ratio()
+                    if content >= .9:
+                        kind = 'similar'; reason += f'; 앞뒤 표본 내용 {content:.1%} (전체 아님)'
+                self.add_group(kind,[a['id'],b['id']],reason,score)
+            self.emit('파일명·내용 후보',a['id'],self.metrics['total'])
+        self.db.commit()
+
+    def scan(self, roots):
+        self.started = time.perf_counter()
+        for table in ('selected','members','groups','files','issues','state'):
+            self.db.execute('DELETE FROM ' + table)
+        self.db.execute("INSERT INTO state VALUES('complete','0')"); self.db.commit()
+        self.discover(roots)
+        duplicate = 'size IN (SELECT size FROM files GROUP BY size HAVING COUNT(*)>1)'
+        self.hashes(f'SELECT * FROM files WHERE {duplicate} AND size>={self.options.partial_min}', 'partial')
+        self.hashes(f'''SELECT * FROM files WHERE valid=1 AND {duplicate} AND
+          (size<{self.options.partial_min} OR (size,partial) IN
+           (SELECT size,partial FROM files WHERE partial IS NOT NULL GROUP BY size,partial HAVING COUNT(*)>1))''','full')
+        self.verify_groups()
+        if self.options.mode == 'novel':
+            self.hashes('SELECT * FROM files WHERE valid=1','norm')
+            self.verify_groups(True)
+            # Suppress redundant normalized groups whose members all belong to one exact group.
+            self.db.execute("DELETE FROM groups WHERE kind='normalized' AND gid IN (SELECT m.gid FROM members m JOIN files f ON f.id=m.fid GROUP BY m.gid HAVING COUNT(DISTINCT f.exact_root)=1 AND COUNT(f.exact_root)=COUNT(*))")
+            self.db.execute('DELETE FROM members WHERE gid NOT IN (SELECT gid FROM groups)')
+        self.similar()
+        self.hashes('SELECT * FROM files WHERE valid=1 AND full IS NULL AND id IN (SELECT fid FROM members)', 'full')
+        # Unseen cache entries are discarded only after a complete scan; safe for moves/deletions.
+        self.db.execute('DELETE FROM cache WHERE path NOT IN (SELECT path FROM files)')
+        self.db.execute("UPDATE state SET value='1' WHERE key='complete'")
+        self.db.commit()
+        self.auto_select()
+        self.metrics['seconds'] = time.perf_counter()-self.started
+        self.metrics['groups'] = self.db.execute('SELECT COUNT(*) FROM groups').fetchone()[0]
+        self.metrics['cache_recovered'] = self.recovered
+        self.emit('완료',self.metrics['total'],self.metrics['total'],True)
+        return dict(self.metrics)
+
+    def auto_select(self, rule='path'):
+        self.db.execute('DELETE FROM selected')
+        ordering = {'path':'f.path','large':'f.size DESC,f.path','new':'f.mtime DESC,f.path',
+                    'old':'f.mtime,f.path','short':'length(f.path),f.path','long':'length(f.path) DESC,f.path'}[rule]
+        self.db.execute(f'''INSERT OR IGNORE INTO selected SELECT fid FROM
+          (SELECT m.fid, ROW_NUMBER() OVER(PARTITION BY m.gid ORDER BY {ordering}) AS n
+           FROM members m JOIN groups g USING(gid) JOIN files f ON f.id=m.fid
+           WHERE g.kind='exact' AND f.valid=1) WHERE n>1''')
+        self.db.commit()
