@@ -1,6 +1,7 @@
 from __future__ import annotations
 import csv
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, contextmanager
 import difflib
 import json
 import os
@@ -14,6 +15,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from .engine import Engine, Options, Control, Cancelled, encodings
 from . import __version__
+from .results import deletion_counts, read_page, set_checked
 from .safety import Deleter
 from .storage import data_dir, load_settings, save_settings
 from .calibrate import calibrate
@@ -24,9 +26,11 @@ MODES = {'TXT 소설':'novel','모든 파일':'all','지정 확장자':'custom'}
 RULES = {'경로 순':'path','용량 큰 파일':'large','최신 파일':'new','오래된 파일':'old','파일명 짧은 파일':'short','파일명 긴 파일':'long'}
 PAGE = 300
 
+@contextmanager
 def connect(path):
-    db = sqlite3.connect(path, timeout=30); db.row_factory = sqlite3.Row
-    return db
+    with closing(sqlite3.connect(path, timeout=30)) as db, db:
+        db.row_factory = sqlite3.Row
+        yield db
 
 def preview(path):
     encoding = encodings(path)[0]
@@ -220,10 +224,6 @@ class App:
     def criteria(self):
         return KINDS[self.kind.get()], '%' + self.search.get().replace('\\','\\\\').replace('%','\\%').replace('_','\\_') + '%'
 
-    @staticmethod
-    def condition():
-        return "(?='' OR g.kind=?) AND EXISTS(SELECT 1 FROM members mm JOIN files ff ON ff.id=mm.fid WHERE mm.gid=g.gid AND ff.path LIKE ? ESCAPE '\\')"
-
     def load_page(self):
         if self.busy: return
         self.view_token += 1; token = self.view_token
@@ -232,27 +232,35 @@ class App:
             try:
                 with connect(self.database) as db:
                     db.set_progress_handler(lambda: int(token != self.view_token),1000)
-                    where = self.condition() + ' AND f.valid=1'
-                    base = ' FROM members m JOIN groups g USING(gid) JOIN files f ON f.id=m.fid WHERE ' + where
-                    params = (kind,kind,query)
-                    count = db.execute('SELECT COUNT(*)' + base,params).fetchone()[0]
-                    sort = {'gid':'g.gid','kind':'g.kind','name':'f.name','size':'f.size','mtime':'f.mtime','reason':'g.confidence','path':'f.path'}.get(order,'g.gid')
-                    rows = [dict(r) for r in db.execute('SELECT g.*,f.*,EXISTS(SELECT 1 FROM selected s WHERE s.fid=f.id) checked' + base + ' ORDER BY ' + sort + (' DESC' if desc else '') + ',g.gid,f.id LIMIT ? OFFSET ?',(*params,PAGE,page*PAGE))]
-                    selected = db.execute('SELECT COUNT(*) FROM selected').fetchone()[0]
-                    hidden = db.execute('SELECT COUNT(*) FROM selected s WHERE NOT EXISTS(SELECT 1'+base+' AND f.id=s.fid)',params).fetchone()[0]
-                self.events.put(('page',(token,rows,count,selected,hidden)))
+                    db.execute('BEGIN')
+                    result = read_page(db,kind,query,order,desc,PAGE,page*PAGE)
+                self.events.put(('page',(token,*result)))
             except Exception as exc:
                 if token == self.view_token: self.events.put(('error',str(exc)))
         if self.view_future: self.view_future.cancel()
         self.view_future = self.view_pool.submit(work)
 
-    def render(self,rows,count,selected,hidden):
+    def render(self,rows,count,selected,hidden,files=None):
         start = time.perf_counter()
-        self.tree.delete(*self.tree.get_children()); self.rows.clear()
-        for row in rows:
-            iid = f"{row['gid']}:{row['id']}"; self.rows[iid] = row
-            self.tree.insert('','end',iid=iid,values=('☑' if row['checked'] else '☐',row['gid'],LABELS[row['kind']],Path(row['path']).name,f"{row['size']:,}",time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(row['mtime']/1e9)),row['reason'],row['path']),tags=('selected',) if row['checked'] else ())
-        self.summary.set(f'{self.page+1} 페이지 / {count:,}행 · 선택 {selected:,} · 필터 숨김 {hidden:,}')
+        incoming = {f"{row['gid']}:{row['id']}":row for row in rows}
+        obsolete = self.rows.keys()-incoming.keys()
+        if obsolete:
+            self.tree.delete(*obsolete)
+        for iid,row in incoming.items():
+            previous = self.rows.get(iid)
+            if previous == row:
+                continue
+            values = ('☑' if row['checked'] else '☐',row['gid'],LABELS[row['kind']],Path(row['path']).name,f"{row['size']:,}",time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(row['mtime']/1e9)),row['reason'],row['path'])
+            tags = ('selected',) if row['checked'] else ()
+            if previous is None:
+                self.tree.insert('','end',iid=iid,values=values,tags=tags)
+            else:
+                self.tree.item(iid,values=values,tags=tags)
+        self.rows = incoming
+        if self.tree.get_children() != tuple(incoming):
+            self.tree.set_children('',*incoming)
+        unique = f' · 고유 파일 {files:,}개' if files is not None else ''
+        self.summary.set(f'{self.page+1} 페이지 / {count:,}행{unique} · 선택 {selected:,} · 필터 숨김 {hidden:,}')
         self.last_render_seconds = time.perf_counter()-start
 
     def filter_changed(self):
@@ -279,12 +287,11 @@ class App:
     def select_page(self,value): self.change_checks(list(self.rows),value)
 
     def change_checks(self,iids,value):
-        ids = {self.rows[i]['id']: self.rows[i]['checked'] for i in iids if i in self.rows}
+        ids = {self.rows[i]['id'] for i in iids if i in self.rows}
         def work():
             with connect(self.database) as db:
-                for fid,checked in ids.items():
-                    target = not checked if value is None else value
-                    db.execute('INSERT OR IGNORE INTO selected VALUES(?)' if target else 'DELETE FROM selected WHERE fid=?',(fid,))
+                db.execute('BEGIN IMMEDIATE')
+                set_checked(db,ids,value)
         self.task(work,lambda _:self.load_page())
 
     def auto_select(self):
@@ -322,9 +329,16 @@ class App:
     def group_selection(self,gid,value):
         def work():
             with connect(self.database) as db:
-                for row in db.execute('SELECT fid,EXISTS(SELECT 1 FROM selected s WHERE s.fid=m.fid) checked FROM members m WHERE gid=?',(gid,)):
-                    target = not row['checked'] if value is None else value
-                    db.execute('INSERT OR IGNORE INTO selected VALUES(?)' if target else 'DELETE FROM selected WHERE fid=?',(row['fid'],))
+                db.execute('BEGIN IMMEDIATE')
+                members = 'SELECT m.fid FROM members m JOIN files f ON f.id=m.fid WHERE m.gid=? AND f.valid=1'
+                if value is None:
+                    db.execute('CREATE TEMP TABLE activate AS '+members+' AND NOT EXISTS(SELECT 1 FROM selected s WHERE s.fid=m.fid)',(gid,))
+                if value is not True:
+                    db.execute('DELETE FROM selected WHERE fid IN ('+members+')',(gid,))
+                if value is None:
+                    db.execute('INSERT INTO selected SELECT fid FROM activate')
+                elif value:
+                    db.execute('INSERT OR IGNORE INTO selected '+members,(gid,))
         self.task(work,lambda _:self.load_page())
 
     def show_preview(self):
@@ -358,10 +372,8 @@ class App:
         def plan():
             with connect(self.database) as db:
                 db.set_progress_handler(lambda:int(self.control.cancelled.is_set()),1000)
-                selected = db.execute('SELECT COUNT(*) FROM selected').fetchone()[0]
-                hidden = db.execute('SELECT COUNT(*) FROM selected s WHERE NOT EXISTS(SELECT 1 FROM members m JOIN groups g USING(gid) JOIN files f ON f.id=m.fid WHERE '+self.condition()+' AND f.id=s.fid)',(kind,kind,query)).fetchone()[0]
-                similar = db.execute("SELECT COUNT(*) FROM selected s WHERE NOT EXISTS(SELECT 1 FROM members m JOIN groups g USING(gid) WHERE m.fid=s.fid AND g.kind='exact')").fetchone()[0]
-                return selected,hidden,similar
+                db.execute('BEGIN')
+                return deletion_counts(db,kind,query)
         self.task(plan,lambda counts:self.confirm_delete(dry,*counts))
 
     def confirm_delete(self,dry,selected,hidden,similar):

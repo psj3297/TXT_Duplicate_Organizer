@@ -62,14 +62,26 @@ class Deleter:
     def execute(self, dry_run=True, reviewed=False):
         state = self.db.execute("SELECT value FROM state WHERE key='complete'").fetchone()
         if not state or state[0] != '1': raise ValueError('완료된 검사가 필요합니다.')
+        # Check every directly affected group, independently of filters and
+        # before expensive content reads. A keeper in another group is irrelevant.
+        stranded = self.db.execute('''SELECT touched.gid FROM
+            (SELECT DISTINCT m.gid FROM selected s JOIN members m ON m.fid=s.fid) touched
+            WHERE NOT EXISTS(SELECT 1 FROM members m JOIN files f ON f.id=m.fid
+                WHERE m.gid=touched.gid AND f.valid=1
+                  AND NOT EXISTS(SELECT 1 FROM selected s WHERE s.fid=m.fid)) LIMIT 1''').fetchone()
+        if stranded is not None:
+            raise ValueError(f'그룹 {stranded[0]}: 변경되지 않은 보존 파일을 최소 1개 남겨야 합니다.')
+        result = {'dry_run':dry_run,'moved':0,'validated':0,'failed':0}
         # Stream from SQLite; preflight every selection before any mutation.
         for item in self.db.execute('SELECT fid FROM selected ORDER BY fid'):
             self.validate(item[0],reviewed)
-        result = {'dry_run':dry_run,'moved':0,'validated':0,'failed':0}
+            result['validated'] += 1
+        if dry_run:
+            return result
+        result['validated'] = 0
         for item in self.db.execute('SELECT fid FROM selected ORDER BY fid'):
             row = self.validate(item[0],reviewed)
             result['validated'] += 1
-            if dry_run: continue
             token = uuid.uuid4().hex
             self.log(event='intent', token=token, path=row['path'], sha256=row['full'], signature=row_sig(row))
             try:
@@ -84,6 +96,5 @@ class Deleter:
             self.db.commit()
             self.log(event='recycled',token=token,path=row['path'])
             result['moved'] += 1
-        if not dry_run:
-            self.db.execute('DELETE FROM selected WHERE fid IN (SELECT id FROM files WHERE valid=0)'); self.db.commit()
+        self.db.execute('DELETE FROM selected WHERE fid IN (SELECT id FROM files WHERE valid=0)'); self.db.commit()
         return result

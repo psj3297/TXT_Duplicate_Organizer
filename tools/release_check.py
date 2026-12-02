@@ -39,6 +39,7 @@ def main():
     import hashlib
     output={'exe_name':exe.name,'bytes':exe.stat().st_size,'sha256':hashlib.sha256(exe.read_bytes()).hexdigest(),'runs':result}
     name = ('legacy_release_check.json' if 'baseline' in exe.name else
+            'v202_release_check.json' if 'v2.0.2' in exe.name else
             'v201_release_check.json' if 'v2.0.1' in exe.name else 'release_check.json')
     (ROOT/'reports'/name).write_text(json.dumps(output,indent=2));print(json.dumps(output))
 

@@ -251,12 +251,22 @@ class Engine:
         CREATE INDEX IF NOT EXISTS f_norm ON files(semantic,norm);
         CREATE INDEX IF NOT EXISTS f_name ON files(semantic,size);
         CREATE TABLE IF NOT EXISTS groups(gid INTEGER PRIMARY KEY,kind TEXT,confidence REAL,reason TEXT);
-        CREATE TABLE IF NOT EXISTS members(gid INTEGER,fid INTEGER,PRIMARY KEY(gid,fid));
+        CREATE TABLE IF NOT EXISTS members(gid INTEGER,fid INTEGER,PRIMARY KEY(gid,fid)) WITHOUT ROWID;
         CREATE INDEX IF NOT EXISTS m_file ON members(fid);
         CREATE TABLE IF NOT EXISTS selected(fid INTEGER PRIMARY KEY);
         CREATE TABLE IF NOT EXISTS issues(path TEXT,reason TEXT);
         CREATE TABLE IF NOT EXISTS state(key TEXT PRIMARY KEY,value TEXT);
         ''')
+        member_schema = self.db.execute("SELECT sql FROM sqlite_master WHERE name='members'").fetchone()[0]
+        if 'WITHOUT ROWID' not in member_schema.upper():
+            # Layout-only migration. Old versions can still read/write this table.
+            self.db.executescript('''BEGIN IMMEDIATE;
+                CREATE TABLE members_compact(gid INTEGER,fid INTEGER,PRIMARY KEY(gid,fid)) WITHOUT ROWID;
+                INSERT INTO members_compact SELECT gid,fid FROM members;
+                DROP TABLE members;
+                ALTER TABLE members_compact RENAME TO members;
+                CREATE INDEX m_file ON members(fid);
+                COMMIT;''')
         self.db.execute(f'PRAGMA user_version={SCHEMA}'); self.db.commit()
 
     def close(self):
@@ -390,6 +400,20 @@ class Engine:
         self.db.executemany('INSERT INTO members VALUES(?,?)', ((gid,i) for i in ids))
         return gid
 
+    def add_pair_batch(self, pairs):
+        if not pairs:
+            return
+        # A write transaction reserves the gid range against another writer.
+        if not self.db.in_transaction:
+            self.db.execute('BEGIN IMMEDIATE')
+        start = self.db.execute('SELECT COALESCE(MAX(gid),0)+1 FROM groups').fetchone()[0]
+        groups, members = [], []
+        for gid,(kind,left,right,reason,confidence) in enumerate(pairs,start):
+            groups.extend((gid,kind,confidence,reason))
+            members.extend((gid,left,gid,right))
+        self.db.execute('INSERT INTO groups VALUES '+','.join(['(?,?,?,?)']*len(pairs)),groups)
+        self.db.execute('INSERT INTO members VALUES '+','.join(['(?,?)']*(2*len(pairs))),members)
+
     def verify_groups(self, normalized=False):
         col = 'norm' if normalized else 'full'
         keycol = 'semantic' if normalized else 'size'
@@ -438,6 +462,7 @@ class Engine:
         sample_query = '''SELECT c.sample FROM files f JOIN cache c ON c.path=f.path
                           AND c.kind='norm' AND c.digest=f.norm WHERE f.id=?'''
         recent = {}
+        pairs = []
         @lru_cache(maxsize=128)
         def sample(fid):
             return self.db.execute(sample_query,(fid,)).fetchone()[0]
@@ -455,12 +480,16 @@ class Engine:
             metrics['name_ratio_calls'] += 1
             return matcher.ratio()
 
+        @lru_cache(maxsize=8192)
+        def saved_score(key):
+            row = self.db.execute('SELECT score FROM content_scores WHERE left_digest=? AND right_digest=?',key).fetchone()
+            return row[0] if row is not None else None
+
         def content_score(a,b):
             key = (a['norm'],b['norm'])
             score = recent.get(key)
             if score is None:
-                row = self.db.execute('SELECT score FROM content_scores WHERE left_digest=? AND right_digest=?',key).fetchone()
-                if row is not None: score = row[0]
+                score = saved_score(key)
             if score is not None:
                 metrics['content_cache_hits'] += 1
                 return score
@@ -480,6 +509,7 @@ class Engine:
                 self.db.executemany('INSERT OR IGNORE INTO content_scores VALUES(?,?,?)',
                                     ((a,b,score) for (a,b),score in recent.items()))
                 recent.clear()
+                saved_score.cache_clear()
 
         outer = f'SELECT id,size,name,semantic,norm,exact_root,norm_root FROM files WHERE valid=1 AND semantic IN ({eligible}) ORDER BY id'
         inner = '''SELECT id,name,norm FROM files INDEXED BY f_name
@@ -502,8 +532,12 @@ class Engine:
                     content = content_score(a,b)
                     if content >= .9:
                         kind = 'similar'; reason += f'; 앞뒤 표본 내용 {content:.1%} (전체 아님)'
-                self.add_group(kind,[a['id'],b['id']],reason,score)
+                pairs.append((kind,a['id'],b['id'],reason,score))
+                if len(pairs) == 128:
+                    self.add_pair_batch(pairs)
+                    pairs.clear()
             self.emit('파일명·내용 후보',a['id'],self.metrics['total'])
+        self.add_pair_batch(pairs)
         flush_scores()
         self.db.execute('DELETE FROM content_scores WHERE rowid <= (SELECT MAX(rowid)-? FROM content_scores)',(SCORE_CACHE_LIMIT,))
         self.db.commit()
