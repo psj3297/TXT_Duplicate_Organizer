@@ -1,0 +1,69 @@
+{
+  "rows": 8255,
+  "files": 805,
+  "rows_by_kind": {
+    "exact": 517,
+    "normalized": 142,
+    "similar": 4246,
+    "name": 3350
+  },
+  "files_by_kind": {
+    "exact": 517,
+    "normalized": 142,
+    "similar": 180,
+    "name": 289
+  },
+  "groups_by_kind": {
+    "exact": 80,
+    "normalized": 68,
+    "similar": 2123,
+    "name": 1675
+  },
+  "most_repeated_file": 56,
+  "development_rows": 3326,
+  "development_files": 449,
+  "duplicate_direct_pairs": 0,
+  "largest_indirect_component": 57,
+  "all_memberships_and_reasons_match": true,
+  "before_store": {
+    "sql_statements": 12203,
+    "seconds_including_trace": 0.03894310000032419,
+    "member_db_bytes": 323584
+  },
+  "after_store": {
+    "sql_statements": 899,
+    "seconds_including_trace": 0.021060000002762536,
+    "member_db_bytes": 192512
+  },
+  "page_queries": {
+    "all": {
+      "before_ms": 12.435699998604832,
+      "after_ms": 6.597699999474571,
+      "matched_rows": 8255,
+      "distinct_files": 805
+    },
+    "type": {
+      "before_ms": 9.360200001538033,
+      "after_ms": 6.330300000627176,
+      "matched_rows": 4246,
+      "distinct_files": 180
+    },
+    "single_file": {
+      "before_ms": 15.300150000257418,
+      "after_ms": 4.43105000158539,
+      "matched_rows": 112,
+      "distinct_files": 57
+    },
+    "multi_file": {
+      "before_ms": 16.327799999999115,
+      "after_ms": 6.21444999887899,
+      "matched_rows": 951,
+      "distinct_files": 469
+    }
+  },
+  "tk_refresh": {
+    "before_ms": 5.2625499993155245,
+    "after_ms": 0.29069999982311856
+  },
+  "source_unchanged": true
+}
