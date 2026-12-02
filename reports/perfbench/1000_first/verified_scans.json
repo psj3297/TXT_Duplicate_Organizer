@@ -1,0 +1,200 @@
+[
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.655024499999854
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.8362409000001207
+  },
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.17249519999677432
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.9646506999997655
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.6842328999991878
+  },
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.31045139999696403
+  },
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.19106379999720957
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.7103896999979042
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.6325858999989578
+  },
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.15314919999946142
+  },
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.139893800002028
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.7022279999982857
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.7488040999996883
+  },
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.13334590000158641
+  },
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.14288569999916945
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.8375067000015406
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.7668647999998939
+  },
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.18420490000062273
+  },
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.13836779999837745
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.6799897999990208
+  },
+  {
+    "phase": "first",
+    "version": "v2",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": 0,
+    "cache_misses": 850,
+    "scan_seconds": 0.6792999999997846
+  },
+  {
+    "phase": "first",
+    "version": "v1",
+    "files": 1000,
+    "exact": 800,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 0.2648124999977881
+  }
+]

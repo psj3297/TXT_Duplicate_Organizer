@@ -1,0 +1,23 @@
+{
+  "generation": {
+    "files": 1000000,
+    "generation_seconds": 1834.360641002655,
+    "generation_resumed": true,
+    "expected_exact_files": 800000,
+    "expected_exact_groups": 400000
+  },
+  "runs": [
+    {
+      "version": "v1",
+      "timeout_seconds": 600,
+      "completed": false,
+      "wall_seconds": 602.3031612000013
+    },
+    {
+      "version": "v2",
+      "timeout_seconds": 600,
+      "completed": false,
+      "wall_seconds": 600.7357751
+    }
+  ]
+}

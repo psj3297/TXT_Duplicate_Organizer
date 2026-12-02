@@ -5,26 +5,29 @@
   "runs": [
     {
       "repeat": 0,
-      "process_lifetime_seconds": 3.30477079999946,
+      "window_detected_seconds": 1.8256161999997857,
+      "process_lifetime_seconds": 3.519305700001496,
       "version": "1.3.0",
       "reconstructed_baseline": true,
-      "ready_seconds": 0.9203204000004916,
+      "ready_seconds": 0.8846180000000459,
       "frozen": true
     },
     {
       "repeat": 1,
-      "process_lifetime_seconds": 3.113242399998853,
+      "window_detected_seconds": 1.7023632999989786,
+      "process_lifetime_seconds": 3.354365199998938,
       "version": "1.3.0",
       "reconstructed_baseline": true,
-      "ready_seconds": 0.8452677999994194,
+      "ready_seconds": 0.9151232000003802,
       "frozen": true
     },
     {
       "repeat": 2,
-      "process_lifetime_seconds": 3.501752899999701,
+      "window_detected_seconds": 1.7683102999999392,
+      "process_lifetime_seconds": 3.428575699999783,
       "version": "1.3.0",
       "reconstructed_baseline": true,
-      "ready_seconds": 0.8977279999999155,
+      "ready_seconds": 0.937707600000067,
       "frozen": true
     }
   ]

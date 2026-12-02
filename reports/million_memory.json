@@ -1,0 +1,7 @@
+{
+  "version": "v2",
+  "observed_peak_working_set_bytes": 62439424,
+  "samples": 114,
+  "monitor_seconds": 412.7178183999986,
+  "scope": "Partial-run observation, sampled every 1s; not a completed million-file benchmark"
+}

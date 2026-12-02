@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "tool_version": "0.2.0",
+  "unix_time": 1796206275,
+  "os": "windows",
+  "arch": "x86_64",
+  "logical_cpus": 12,
+  "mode": "exit",
+  "runs_per_variant": 2,
+  "duration_seconds": 120,
+  "sample_ms": 100,
+  "warmup_per_variant": 1,
+  "cooldown_ms": 250,
+  "regression_threshold_pct": 10.0,
+  "valid_old": 2,
+  "valid_new": 2,
+  "comparison_complete": true,
+  "old": {
+    "exe": "workload-v1.exe",
+    "cwd": "<executable directory>",
+    "argument_count": 3,
+    "exe_bytes": 12901563
+  },
+  "new": {
+    "exe": "workload-v2.exe",
+    "cwd": "<executable directory>",
+    "argument_count": 3,
+    "exe_bytes": 9426615
+  },
+  "metrics": [
+    {
+      "name": "process_launch_ms",
+      "unit": "ms",
+      "old": {
+        "n": 2,
+        "mean": 28.83475,
+        "median": 28.83475,
+        "min": 25.9724,
+        "max": 31.6971,
+        "stddev_sample": 4.0479741902586275
+      },
+      "new": {
+        "n": 2,
+        "mean": 34.361900000000006,
+        "median": 34.361900000000006,
+        "min": 32.0724,
+        "max": 36.6514,
+        "stddev_sample": 3.237841951053202
+      },
+      "change_pct": 19.16836456012279,
+      "assessment": "regression"
+    },
+    {
+      "name": "elapsed_ms",
+      "unit": "ms",
+      "old": {
+        "n": 2,
+        "mean": 3926.01985,
+        "median": 3926.01985,
+        "min": 3704.6173,
+        "max": 4147.4224,
+        "stddev_sample": 313.1104889539876
+      },
+      "new": {
+        "n": 2,
+        "mean": 9129.6459,
+        "median": 9129.6459,
+        "min": 8927.830699999999,
+        "max": 9331.4611,
+        "stddev_sample": 285.40979293303997
+      },
+      "change_pct": 132.5420208968123,
+      "assessment": "regression"
+    },
+    {
+      "name": "cpu_time_ms",
+      "unit": "ms",
+      "old": {
+        "n": 2,
+        "mean": 5265.625,
+        "median": 5265.625,
+        "min": 5250.0,
+        "max": 5281.25,
+        "stddev_sample": 22.09708691207961
+      },
+      "new": {
+        "n": 2,
+        "mean": 21609.375,
+        "median": 21609.375,
+        "min": 21421.875,
+        "max": 21796.875,
+        "stddev_sample": 265.1650429449553
+      },
+      "change_pct": 310.3857566765579,
+      "assessment": "regression"
+    },
+    {
+      "name": "cpu_avg_pct",
+      "unit": "%",
+      "old": {
+        "n": 2,
+        "mean": 11.210548747407334,
+        "median": 11.210548747407334,
+        "min": 10.611510577429167,
+        "max": 11.809586917385502,
+        "stddev_sample": 0.8471679043622843
+      },
+      "new": {
+        "n": 2,
+        "mean": 19.737974754765265,
+        "median": 19.737974754765265,
+        "min": 19.130511619450463,
+        "max": 20.345437890080067,
+        "stddev_sample": 0.8590826046038758
+      },
+      "change_pct": 76.06608917632218,
+      "assessment": "regression"
+    },
+    {
+      "name": "cpu_peak_sample_pct",
+      "unit": "%",
+      "old": {
+        "n": 2,
+        "mean": 37.526520625915026,
+        "median": 37.526520625915026,
+        "min": 36.87954051385495,
+        "max": 38.173500737975104,
+        "stddev_sample": 0.9149680490610268
+      },
+      "new": {
+        "n": 2,
+        "mean": 38.02261829207551,
+        "median": 38.02261829207551,
+        "min": 35.72042329243559,
+        "max": 40.32481329171543,
+        "stddev_sample": 3.2557953917182965
+      },
+      "change_pct": 1.321992174829781,
+      "assessment": "within_threshold"
+    },
+    {
+      "name": "working_set_avg_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 2,
+        "mean": 36.5774424793956,
+        "median": 36.5774424793956,
+        "min": 36.25915178571429,
+        "max": 36.89573317307692,
+        "stddev_sample": 0.45013101578125764
+      },
+      "new": {
+        "n": 2,
+        "mean": 44.35821982379599,
+        "median": 44.35821982379599,
+        "min": 43.95281427556818,
+        "max": 44.76362537202381,
+        "stddev_sample": 0.5733300245650761
+      },
+      "change_pct": 21.272065013247914,
+      "assessment": "regression"
+    },
+    {
+      "name": "working_set_peak_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 2,
+        "mean": 82.8359375,
+        "median": 82.8359375,
+        "min": 82.6328125,
+        "max": 83.0390625,
+        "stddev_sample": 0.2872621298570349
+      },
+      "new": {
+        "n": 2,
+        "mean": 54.90625,
+        "median": 54.90625,
+        "min": 54.62890625,
+        "max": 55.18359375,
+        "stddev_sample": 0.3922232926894131
+      },
+      "change_pct": -33.71687258323116,
+      "assessment": "improvement"
+    },
+    {
+      "name": "private_commit_avg_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 2,
+        "mean": 20.64863782051282,
+        "median": 20.64863782051282,
+        "min": 20.37109375,
+        "max": 20.926181891025642,
+        "stddev_sample": 0.3925065886754663
+      },
+      "new": {
+        "n": 2,
+        "mean": 27.064027200013527,
+        "median": 27.064027200013527,
+        "min": 26.843084161931817,
+        "max": 27.284970238095237,
+        "stddev_sample": 0.31246064096707
+      },
+      "change_pct": 31.06931040810602,
+      "assessment": "regression"
+    },
+    {
+      "name": "private_commit_peak_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 2,
+        "mean": 58.505859375,
+        "median": 58.505859375,
+        "min": 58.265625,
+        "max": 58.74609375,
+        "stddev_sample": 0.33974271127322403
+      },
+      "new": {
+        "n": 2,
+        "mean": 37.673828125,
+        "median": 37.673828125,
+        "min": 37.11328125,
+        "max": 38.234375,
+        "stddev_sample": 0.792732992970856
+      },
+      "change_pct": -35.606743448506094,
+      "assessment": "improvement"
+    },
+    {
+      "name": "job_peak_commit_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 2,
+        "mean": 59.759765625,
+        "median": 59.759765625,
+        "min": 59.3046875,
+        "max": 60.21484375,
+        "stddev_sample": 0.6435776563143186
+      },
+      "new": {
+        "n": 2,
+        "mean": 40.66015625,
+        "median": 40.66015625,
+        "min": 40.57421875,
+        "max": 40.74609375,
+        "stddev_sample": 0.12153397801643785
+      },
+      "change_pct": -31.96064973690231,
+      "assessment": "improvement"
+    },
+    {
+      "name": "io_read_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 2,
+        "mean": 22.21927785873413,
+        "median": 22.21927785873413,
+        "min": 22.147730827331543,
+        "max": 22.29082489013672,
+        "stddev_sample": 0.10118278215707352
+      },
+      "new": {
+        "n": 2,
+        "mean": 36.66171455383301,
+        "median": 36.66171455383301,
+        "min": 36.628435134887695,
+        "max": 36.69499397277832,
+        "stddev_sample": 0.04706420562035706
+      },
+      "change_pct": 64.99957733514606,
+      "assessment": "regression"
+    },
+    {
+      "name": "io_write_mib",
+      "unit": "MiB",
+      "old": {
+        "n": 2,
+        "mean": 25.11872959136963,
+        "median": 25.11872959136963,
+        "min": 25.11872959136963,
+        "max": 25.11872959136963,
+        "stddev_sample": 0.0
+      },
+      "new": {
+        "n": 2,
+        "mean": 61.1612606048584,
+        "median": 61.1612606048584,
+        "min": 61.16125965118408,
+        "max": 61.161261558532715,
+        "stddev_sample": 1.3486991523486091e-06
+      },
+      "change_pct": 143.4886700077076,
+      "assessment": "regression"
+    },
+    {
+      "name": "exe_bytes",
+      "unit": "bytes",
+      "old": {
+        "n": 1,
+        "mean": 12901563.0,
+        "median": 12901563.0,
+        "min": 12901563.0,
+        "max": 12901563.0,
+        "stddev_sample": null
+      },
+      "new": {
+        "n": 1,
+        "mean": 9426615.0,
+        "median": 9426615.0,
+        "min": 9426615.0,
+        "max": 9426615.0,
+        "stddev_sample": null
+      },
+      "change_pct": -26.93431795821948,
+      "assessment": "improvement"
+    }
+  ],
+  "runs": [
+    {
+      "variant": "old",
+      "round": 1,
+      "warmup": true,
+      "status": "exited",
+      "root_exit_code": 0,
+      "error": null,
+      "process_launch_ms": 28.973,
+      "elapsed_ms": 9503.3634,
+      "cpu_time_ms": 5937.5,
+      "cpu_avg_pct": 5.206490016646808,
+      "cpu_peak_sample_pct": 9.726439606435457,
+      "working_set_avg_mib": 59.520228794642854,
+      "working_set_peak_mib": 80.73828125,
+      "private_commit_avg_mib": 39.00311569940476,
+      "private_commit_peak_mib": 56.2578125,
+      "job_peak_commit_mib": 57.859375,
+      "io_read_mib": 22.29082489013672,
+      "io_write_mib": 25.118728637695312,
+      "processes_total": 2,
+      "samples_total": 84,
+      "memory_samples_valid": 84,
+      "memory_samples_incomplete": 0
+    },
+    {
+      "variant": "new",
+      "round": 1,
+      "warmup": true,
+      "status": "exited",
+      "root_exit_code": 0,
+      "error": null,
+      "process_launch_ms": 71.89710000000001,
+      "elapsed_ms": 10472.8506,
+      "cpu_time_ms": 22234.375,
+      "cpu_avg_pct": 17.692075005188496,
+      "cpu_peak_sample_pct": 34.371728793468186,
+      "working_set_avg_mib": 44.84634088010204,
+      "working_set_peak_mib": 54.78515625,
+      "private_commit_avg_mib": 27.506975446428573,
+      "private_commit_peak_mib": 38.05859375,
+      "job_peak_commit_mib": 40.78515625,
+      "io_read_mib": 36.69499397277832,
+      "io_write_mib": 61.161261558532715,
+      "processes_total": 2,
+      "samples_total": 98,
+      "memory_samples_valid": 98,
+      "memory_samples_incomplete": 0
+    },
+    {
+      "variant": "old",
+      "round": 1,
+      "warmup": false,
+      "status": "exited",
+      "root_exit_code": 0,
+      "error": null,
+      "process_launch_ms": 31.6971,
+      "elapsed_ms": 4147.4224,
+      "cpu_time_ms": 5281.25,
+      "cpu_avg_pct": 10.611510577429167,
+      "cpu_peak_sample_pct": 36.87954051385495,
+      "working_set_avg_mib": 36.89573317307692,
+      "working_set_peak_mib": 83.0390625,
+      "private_commit_avg_mib": 20.926181891025642,
+      "private_commit_peak_mib": 58.74609375,
+      "job_peak_commit_mib": 60.21484375,
+      "io_read_mib": 22.29082489013672,
+      "io_write_mib": 25.11872959136963,
+      "processes_total": 2,
+      "samples_total": 39,
+      "memory_samples_valid": 39,
+      "memory_samples_incomplete": 0
+    },
+    {
+      "variant": "new",
+      "round": 1,
+      "warmup": false,
+      "status": "exited",
+      "root_exit_code": 0,
+      "error": null,
+      "process_launch_ms": 32.0724,
+      "elapsed_ms": 8927.830699999999,
+      "cpu_time_ms": 21796.875,
+      "cpu_avg_pct": 20.345437890080067,
+      "cpu_peak_sample_pct": 40.32481329171543,
+      "working_set_avg_mib": 44.76362537202381,
+      "working_set_peak_mib": 55.18359375,
+      "private_commit_avg_mib": 27.284970238095237,
+      "private_commit_peak_mib": 38.234375,
+      "job_peak_commit_mib": 40.57421875,
+      "io_read_mib": 36.69499397277832,
+      "io_write_mib": 61.161261558532715,
+      "processes_total": 2,
+      "samples_total": 84,
+      "memory_samples_valid": 84,
+      "memory_samples_incomplete": 0
+    },
+    {
+      "variant": "new",
+      "round": 2,
+      "warmup": false,
+      "status": "exited",
+      "root_exit_code": 0,
+      "error": null,
+      "process_launch_ms": 36.6514,
+      "elapsed_ms": 9331.4611,
+      "cpu_time_ms": 21421.875,
+      "cpu_avg_pct": 19.130511619450463,
+      "cpu_peak_sample_pct": 35.72042329243559,
+      "working_set_avg_mib": 43.95281427556818,
+      "working_set_peak_mib": 54.62890625,
+      "private_commit_avg_mib": 26.843084161931817,
+      "private_commit_peak_mib": 37.11328125,
+      "job_peak_commit_mib": 40.74609375,
+      "io_read_mib": 36.628435134887695,
+      "io_write_mib": 61.16125965118408,
+      "processes_total": 2,
+      "samples_total": 88,
+      "memory_samples_valid": 88,
+      "memory_samples_incomplete": 0
+    },
+    {
+      "variant": "old",
+      "round": 2,
+      "warmup": false,
+      "status": "exited",
+      "root_exit_code": 0,
+      "error": null,
+      "process_launch_ms": 25.9724,
+      "elapsed_ms": 3704.6173,
+      "cpu_time_ms": 5250.0,
+      "cpu_avg_pct": 11.809586917385502,
+      "cpu_peak_sample_pct": 38.173500737975104,
+      "working_set_avg_mib": 36.25915178571429,
+      "working_set_peak_mib": 82.6328125,
+      "private_commit_avg_mib": 20.37109375,
+      "private_commit_peak_mib": 58.265625,
+      "job_peak_commit_mib": 59.3046875,
+      "io_read_mib": 22.147730827331543,
+      "io_write_mib": 25.11872959136963,
+      "processes_total": 2,
+      "samples_total": 35,
+      "memory_samples_valid": 35,
+      "memory_samples_incomplete": 0
+    }
+  ],
+  "notes": [
+    "Process launch is CreateProcess + job assignment + resume, NOT GUI-ready time.",
+    "CPU percent normalized by benchmark-visible logical CPU count; job CPU includes exited child processes.",
+    "Working set is sum of per-process resident pages; shared pages may be counted more than once.",
+    "Memory averages and peaks are sampled, not exact; any incomplete live memory sample disables sampled memory summary for that run.",
+    "Private commit and job peak commit are not physical RAM. I/O counts include non-disk I/O.",
+    "Fixed mode requires tree to remain active at deadline; exit mode requires clean root exit before deadline. Child exit codes are not checked.",
+    "Timeout, cancellation and error cleanup may force-kill job members; only use disposable test data.",
+    "No workload replay or correctness checking. Threshold alerts are heuristic, not statistical significance.",
+    "Arguments omitted from report to avoid exposing secrets. Paths are recorded locally."
+  ],
+  "supplemental_metrics": [
+    {
+      "name": "job_processes_total",
+      "unit": "processes",
+      "old": {
+        "n": 2,
+        "median": 2.0,
+        "stddev_sample": 0.0
+      },
+      "new": {
+        "n": 2,
+        "median": 2.0,
+        "stddev_sample": 0.0
+      },
+      "change_pct": 0.0,
+      "assessment": "within_threshold"
+    },
+    {
+      "name": "verified_scan_seconds",
+      "unit": "s",
+      "old": {
+        "n": 2,
+        "median": 1.5137088500014215,
+        "stddev_sample": 0.17156199491829485
+      },
+      "new": {
+        "n": 2,
+        "median": 7.973564650001208,
+        "stddev_sample": 0.14083580111165542
+      },
+      "change_pct": 426.7568231495588,
+      "assessment": "regression"
+    }
+  ]
+}

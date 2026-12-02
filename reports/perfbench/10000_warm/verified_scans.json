@@ -1,0 +1,56 @@
+[
+  {
+    "phase": "warm",
+    "version": "v1",
+    "files": 10000,
+    "exact": 8000,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 1.61352529999931
+  },
+  {
+    "phase": "warm",
+    "version": "v2",
+    "files": 10000,
+    "exact": 8000,
+    "cache_hits": 10000,
+    "cache_misses": 0,
+    "scan_seconds": 3.8027105999972264
+  },
+  {
+    "phase": "warm",
+    "version": "v1",
+    "files": 10000,
+    "exact": 8000,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 1.4297325000006822
+  },
+  {
+    "phase": "warm",
+    "version": "v2",
+    "files": 10000,
+    "exact": 8000,
+    "cache_hits": 10000,
+    "cache_misses": 0,
+    "scan_seconds": 3.9154840000010154
+  },
+  {
+    "phase": "warm",
+    "version": "v2",
+    "files": 10000,
+    "exact": 8000,
+    "cache_hits": 10000,
+    "cache_misses": 0,
+    "scan_seconds": 3.74240280000231
+  },
+  {
+    "phase": "warm",
+    "version": "v1",
+    "files": 10000,
+    "exact": 8000,
+    "cache_hits": null,
+    "cache_misses": null,
+    "scan_seconds": 1.4402676000026986
+  }
+]

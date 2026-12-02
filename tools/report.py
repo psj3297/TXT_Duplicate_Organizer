@@ -52,6 +52,10 @@ def main():
         r=next(r for r in rows if r['files']==n);lines.append(f'- {n:,}개: {r["generation_seconds"]:.3f}초. 검사 시간에 포함하지 않았다.'+(' 중단 후 재개한 생성이므로 이 값은 첫 생성부터 완료까지의 벽시계 시간이며 중간 중단/대기 시간을 포함한다.' if r.get('generation_resumed') else ''))
     if (REPORT/'million_status.json').exists():
         status=json.loads((REPORT/'million_status.json').read_text());lines+=['','백만 파일 추가 시험:','', '```json',json.dumps(status,ensure_ascii=False,indent=2),'```']
+        memory = REPORT/'million_memory.json'
+        if memory.exists():
+            peak = json.loads(memory.read_text())['observed_peak_working_set_bytes']/1048576
+            lines += ['', f'v2 제한 시간 내 부분 실행 관측 피크는 {peak:.2f} MiB다. 마지막 로그에서 전체 해시 270,915개를 처리했다. 완료 결과와 캐시 재검사 측정은 없다.']
     else:lines+=['','백만 파일 시험은 아직 완료 결과가 없다. 완료/시간 제한 여부는 million_status.json을 확인한다.']
     lines+=['','## GUI 표시','', '| 전체 결과 행 | v1 전체 삽입 초 | v2 첫 300행 초 |','|---:|---:|---:|']
     gui=json.loads((REPORT/'gui_benchmark.json').read_text())
@@ -76,6 +80,8 @@ def main():
             ready=[r['ready_seconds'] for r in runs];lines.append(f'  - Python 진입 후 Tk ready 계측: {statistics.mean(ready):.3f}초. 고정 0.7초 대기를 포함한다. 프로세스 수명에는 onefile 추출·준비·종료가 포함되고 v2에는 생성 데이터 검사/Dry-run도 포함되므로 순수 시작 시간과 구분한다.')
             windows=[r['window_detected_seconds'] for r in runs if r.get('window_detected_seconds') is not None]
             if windows:lines.append(f'  - 외부 프로세스에서 Win32 창 제목/자식 PID로 감지한 실행→창 생성: {statistics.mean(windows):.3f}초 (20ms polling, {len(windows)}회). 숨겨진 창 생성 기준이며 화면의 첫 프레임 지연과 같지는 않다.')
+    if (REPORT/'PERFBENCH.md').exists():
+        lines += ['', '## 독립 측정', '', 'PerfBench 중앙값, 편차, 개선·퇴보·변화 미미·판정 불가 분류는 [PERFBENCH.md](PERFBENCH.md)에 있다. 기존 내부 측정의 원본 수치는 유지했다.']
     (REPORT/'PERFORMANCE.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     tree=ET.parse(REPORT/'tests_raw.xml');suites=list(tree.getroot().iter('testsuite'))
     summary={k:sum(int(s.get(k,0)) for s in suites) for k in ('tests','failures','errors','skipped')};summary['seconds']=sum(float(s.get('time',0)) for s in suites)
