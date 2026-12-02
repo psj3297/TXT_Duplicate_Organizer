@@ -1,0 +1,85 @@
+{
+  "exe_name": "TXT_Duplicate_Organizer_v2.0.0.exe",
+  "bytes": 13935372,
+  "sha256": "15698c06fe4e0318010c8017cd155a28a49777ae88bcebee033ec8ed40ca2967",
+  "runs": [
+    {
+      "repeat": 0,
+      "process_lifetime_seconds": 4.468051599998944,
+      "version": "2.0.0",
+      "tk": "8.6.15",
+      "ready_seconds": 0.9282605000007607,
+      "frozen": true,
+      "scan": {
+        "total": 3,
+        "cache_hits": 0,
+        "cache_misses": 6,
+        "logical_read_bytes": 645,
+        "errors": 0,
+        "skipped_links": 0,
+        "seconds": 0.018296500000360538,
+        "groups": 2,
+        "cache_recovered": false
+      },
+      "dry_run": {
+        "dry_run": true,
+        "moved": 0,
+        "validated": 1,
+        "failed": 0
+      },
+      "recycle_backend_import": true
+    },
+    {
+      "repeat": 1,
+      "process_lifetime_seconds": 3.800391700000546,
+      "version": "2.0.0",
+      "tk": "8.6.15",
+      "ready_seconds": 0.9065484000002471,
+      "frozen": true,
+      "scan": {
+        "total": 3,
+        "cache_hits": 0,
+        "cache_misses": 6,
+        "logical_read_bytes": 645,
+        "errors": 0,
+        "skipped_links": 0,
+        "seconds": 0.01796939999985625,
+        "groups": 2,
+        "cache_recovered": false
+      },
+      "dry_run": {
+        "dry_run": true,
+        "moved": 0,
+        "validated": 1,
+        "failed": 0
+      },
+      "recycle_backend_import": true
+    },
+    {
+      "repeat": 2,
+      "process_lifetime_seconds": 4.260164999999688,
+      "version": "2.0.0",
+      "tk": "8.6.15",
+      "ready_seconds": 0.9123804000009841,
+      "frozen": true,
+      "scan": {
+        "total": 3,
+        "cache_hits": 0,
+        "cache_misses": 6,
+        "logical_read_bytes": 645,
+        "errors": 0,
+        "skipped_links": 0,
+        "seconds": 0.019716799999514478,
+        "groups": 2,
+        "cache_recovered": false
+      },
+      "dry_run": {
+        "dry_run": true,
+        "moved": 0,
+        "validated": 1,
+        "failed": 0
+      },
+      "recycle_backend_import": true
+    }
+  ]
+}

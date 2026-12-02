@@ -1,0 +1,38 @@
+[
+  {
+    "version": "v1",
+    "total_rows": 1000,
+    "rendered_rows": 1000,
+    "seconds": 0.07407950000015262
+  },
+  {
+    "version": "v2",
+    "total_rows": 1000,
+    "rendered_rows": 300,
+    "seconds": 0.014694299999973737
+  },
+  {
+    "version": "v1",
+    "total_rows": 10000,
+    "rendered_rows": 10000,
+    "seconds": 0.39791479999985313
+  },
+  {
+    "version": "v2",
+    "total_rows": 10000,
+    "rendered_rows": 300,
+    "seconds": 0.01170310000088648
+  },
+  {
+    "version": "v1",
+    "total_rows": 100000,
+    "rendered_rows": 100000,
+    "seconds": 3.1088140000010753
+  },
+  {
+    "version": "v2",
+    "total_rows": 100000,
+    "rendered_rows": 300,
+    "seconds": 0.011558600001080777
+  }
+]

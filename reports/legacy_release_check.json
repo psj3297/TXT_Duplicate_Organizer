@@ -1,0 +1,31 @@
+{
+  "exe_name": "TXT_Duplicate_Organizer_v1.3.0_baseline.exe",
+  "bytes": 12900084,
+  "sha256": "4cec2581116018bb6eead7c1d60e43249d363cd46ef558efc788ef9261404b49",
+  "runs": [
+    {
+      "repeat": 0,
+      "process_lifetime_seconds": 3.30477079999946,
+      "version": "1.3.0",
+      "reconstructed_baseline": true,
+      "ready_seconds": 0.9203204000004916,
+      "frozen": true
+    },
+    {
+      "repeat": 1,
+      "process_lifetime_seconds": 3.113242399998853,
+      "version": "1.3.0",
+      "reconstructed_baseline": true,
+      "ready_seconds": 0.8452677999994194,
+      "frozen": true
+    },
+    {
+      "repeat": 2,
+      "process_lifetime_seconds": 3.501752899999701,
+      "version": "1.3.0",
+      "reconstructed_baseline": true,
+      "ready_seconds": 0.8977279999999155,
+      "frozen": true
+    }
+  ]
+}

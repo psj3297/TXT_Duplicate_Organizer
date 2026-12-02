@@ -1,0 +1,962 @@
+[
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 1,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 2.3420508999997764
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 1,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.24285510000026989
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 2,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.1686667000003581
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 2,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.10289790000024368
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 4,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.10213079999994079
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 4,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.06730840000000171
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 8,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.07735039999988658
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 8,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.05027119999977003
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 8,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.0837178000001586
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 8,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.05810199999996257
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 4,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.11449160000029224
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 4,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.08167469999989407
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 2,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.1657562999998845
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 2,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.11483549999957177
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 1,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.2714660999999978
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 1,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.16796499999963999
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 1,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.2403743000004397
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 1,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.17412210000020423
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 2,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.1616773000005196
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 2,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.11123049999969226
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 4,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.10263810000014928
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 4,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.07440239999959886
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 8,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.08748879999984638
+  },
+  {
+    "size": 4096,
+    "count": 300,
+    "workers": 8,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.06279410000024654
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 1,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 1.7458752000002278
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 1,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.13979759999983798
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 2,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.09947620000002644
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 2,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.07636890000048879
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 4,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.06075639999926352
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 4,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.04615099999955419
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 8,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.056840599999304686
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 8,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.04073369999969145
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 8,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.06800490000023274
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 8,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.03376079999998183
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 4,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.06839049999962299
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 4,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.04762250000021595
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 2,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.10791419999986829
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 2,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.08555199999955221
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 1,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.1809376000001066
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 1,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.13630339999963326
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 1,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.18011610000030487
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 1,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.1747388999992836
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 2,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.10445900000013353
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 2,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.0840898999995261
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 4,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.06713330000002316
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 4,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.0648817000001145
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 8,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.061650399999962247
+  },
+  {
+    "size": 65536,
+    "count": 200,
+    "workers": 8,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.04387529999985418
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 1,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.9952745999999024
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 1,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.12872889999925974
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 2,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.06980730000032054
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 2,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.05353240000022197
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 4,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.036029599999892525
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 4,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.03282390000003943
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 8,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.03396509999947739
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 8,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.02489629999945464
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 8,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.034109799999896495
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 8,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.029312600000594102
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 4,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.041797800000495045
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 4,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.034273499999471824
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 2,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.0724369999998089
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 2,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.06222059999981866
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 1,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.122540399999707
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 1,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.10806010000032984
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 1,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.11473130000013043
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 1,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.20798130000002857
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 2,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.07065560000046389
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 2,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.05487500000072032
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 4,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.045733900000413996
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 4,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.047289099999943573
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 8,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.03634749999946507
+  },
+  {
+    "size": 262144,
+    "count": 100,
+    "workers": 8,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.026738900000054855
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 1,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.47821270000076765
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 1,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.05765550000069197
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 2,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.04252619999988383
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 2,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.02326089999951364
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 4,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.02510970000002999
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 4,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.013300199999321194
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 8,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.01767699999982142
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 8,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.01087920000009035
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 8,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.0184850000005099
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 8,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.012192399999548797
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 4,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.025092900000345253
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 4,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.01303490000009333
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 2,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.03973909999967873
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 2,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.023820299999897543
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 1,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.07389630000034231
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 1,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.03946460000042862
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 1,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.07016040000053181
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 1,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.03600610000012239
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 2,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.0406526999995549
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 2,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.02090810000026977
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 4,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.025295100000221282
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 4,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.011462700000265613
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 8,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.016505700000379875
+  },
+  {
+    "size": 1048576,
+    "count": 60,
+    "workers": 8,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.011382699999558099
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 1,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.3061654000002818
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 1,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.02287940000041999
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 2,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.05959660000007716
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 2,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.013565199999902688
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 4,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.03620709999995597
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 4,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.008371400000214635
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 8,
+    "partial": false,
+    "repeat": 0,
+    "seconds": 0.024121400000694848
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 8,
+    "partial": true,
+    "repeat": 0,
+    "seconds": 0.007313299999623268
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 8,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.02529930000036984
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 8,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.006945699999960198
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 4,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.036743399999977555
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 4,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.009178000000247266
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 2,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.06437279999954626
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 2,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.014979799999309762
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 1,
+    "partial": false,
+    "repeat": 1,
+    "seconds": 0.11277020000034099
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 1,
+    "partial": true,
+    "repeat": 1,
+    "seconds": 0.024168400000235124
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 1,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.12033179999980348
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 1,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.022900899999513058
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 2,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.0582483999996839
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 2,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.014827099999820348
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 4,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.0383575000005294
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 4,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.01064089999999851
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 8,
+    "partial": false,
+    "repeat": 2,
+    "seconds": 0.03099449999990611
+  },
+  {
+    "size": 4194304,
+    "count": 30,
+    "workers": 8,
+    "partial": true,
+    "repeat": 2,
+    "seconds": 0.01008780000029219
+  }
+]
