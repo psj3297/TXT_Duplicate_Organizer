@@ -23,14 +23,20 @@ def generate(n):
         return root, json.loads((root / 'ready.json').read_text())
     start = time.perf_counter()
     root.mkdir(parents=True, exist_ok=True)
-    for i in range(n):
+    start_index = 0
+    shards = sorted(p for p in root.iterdir() if p.is_dir())
+    if shards:
+        last = sorted(shards[-1].glob('*.txt'))
+        if last: start_index = int(last[-1].stem.split()[1][:-1]) + 1
+    for i in range(start_index,n):
         folder = root / f'{i // 1000:05}'
-        folder.mkdir(exist_ok=True)
+        if i % 1000 == 0 or not folder.exists(): folder.mkdir(exist_ok=True)
         identity = i // 2 if i % 10 < 8 else n + i
         seed = f'작품 {identity:010}의 이야기입니다.\n'.encode()
         content = (seed * 30)[:128 + identity % 1024]
         (folder / f'소설 {i:010}권.txt').write_bytes(content)
-    meta = {'files': n, 'generation_seconds': time.perf_counter() - start,
+    meta = {'files': n, 'generation_seconds': time.time()-root.stat().st_ctime if start_index else time.perf_counter() - start,
+            'generation_resumed':bool(start_index),
             'expected_exact_files': n // 10 * 8, 'expected_exact_groups': n // 10 * 4}
     (root / 'ready.json').write_text(json.dumps(meta))
     return root, meta
@@ -42,6 +48,7 @@ def main():
     ap.add_argument('--run', default='cold')
     ap.add_argument('--workers', type=int, default=2)
     ap.add_argument('--mode', default='novel')
+    ap.add_argument('--cache-tag',default='')
     args = ap.parse_args()
     root, meta = generate(args.count)
     if args.version == 'generate':
@@ -55,7 +62,7 @@ def main():
         result = {'total': total, 'rows': len(rows), 'exact_files': sum(r.kind == '내용 100% 동일' for r in rows)}
     else:
         from organizer_v2.engine import Engine, Options
-        engine = Engine(ROOT / '.bench-data' / f'cache-{args.count}-{args.mode}.db',
+        engine = Engine(ROOT / '.bench-data' / f'cache-{args.count}-{args.mode}{args.cache_tag}.db',
                         Options(mode=args.mode, workers=args.workers))
         result = engine.scan([str(root)])
         result['exact_files'] = engine.db.execute("SELECT COUNT(*) FROM members JOIN groups USING(gid) WHERE kind='exact'").fetchone()[0]

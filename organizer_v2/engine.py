@@ -188,11 +188,13 @@ class Engine:
         self.started = time.perf_counter(); self.last_emit = 0
         self.stage = None; self.stage_started = self.started
         self.recovered = False
+        self.db = None
         try:
             self.db = sqlite3.connect(self.path)
             if self.db.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
                 raise sqlite3.DatabaseError('cache integrity')
         except sqlite3.DatabaseError:
+            if self.db is None: raise
             self.db.close()
             suffix = '.corrupt-' + uuid.uuid4().hex
             for extra in ('', '-wal', '-shm'):
@@ -246,6 +248,7 @@ class Engine:
                            'eta':None if not done or not total else (now-self.stage_started) * (total-done)/done})
 
     def discover(self, roots):
+        database_path = os.path.normcase(os.path.abspath(self.path))
         ext = {'.' + e.strip().lower().lstrip('.') for e in self.options.extensions.replace(';', ',').split(',') if e.strip()}
         stack = []
         roots = sorted(set(os.path.abspath(r) for r in roots), key=len)
@@ -270,7 +273,7 @@ class Engine:
                             suffix = Path(entry.name).suffix.lower()
                             if self.options.mode == 'novel' and suffix != '.txt': continue
                             if self.options.mode == 'custom' and suffix not in ext: continue
-                            if os.path.abspath(entry.path).startswith(str(self.path.resolve())): continue
+                            if os.path.normcase(os.path.abspath(entry.path)) in (database_path, database_path+'-wal', database_path+'-shm'): continue
                             sig = signature(entry.path)
                             if sig[-1] != '0' and self.db.execute('SELECT 1 FROM files WHERE dev=? AND ino=?', sig[-2:]).fetchone():
                                 self.metrics['skipped_links'] += 1; continue
@@ -331,15 +334,16 @@ class Engine:
     def verify_groups(self, normalized=False):
         col = 'norm' if normalized else 'full'
         keycol = 'semantic' if normalized else 'size'
-        previous = None; reps = []
+        previous = None; reps = []; pending = deque(); processed = 0
         query = f'SELECT * FROM files WHERE valid=1 AND {col} IS NOT NULL ORDER BY {keycol},{col},id'
-        for item in self.db.execute(query):
-            self.control.check(); row = dict(item); key = (row[keycol],row[col])
+        def finish():
+            nonlocal previous,reps,processed
+            row,future = pending.popleft(); key = (row[keycol],row[col])
             if key != previous: previous = key; reps = []
             matched = False
-            for rep in reps:
+            for index,rep in enumerate(reps):
                 try:
-                    equal, count = equal_files(rep['row'],row,self.control,normalized)
+                    equal, count = future.result() if index==0 and future else equal_files(rep['row'],row,self.control,normalized)
                     self.metrics['logical_read_bytes'] += count
                     if not equal: continue
                     if rep['gid'] is None:
@@ -353,12 +357,25 @@ class Engine:
                     self.issue(row['path'],exc)
                     self.db.execute('UPDATE files SET valid=0 WHERE id=?',(row['id'],)); matched = True; break
             if not matched: reps.append({'row':row,'gid':None})
-            self.emit('정규화 검증' if normalized else '바이트 검증',row['id'],self.metrics['total'])
+            processed += 1
+            self.emit('정규화 검증' if normalized else '바이트 검증',processed,self.metrics['total'])
+        source_key = None; anchor = None
+        with ThreadPoolExecutor(max_workers=self.options.workers) as pool:
+            for item in self.db.execute(query):
+                self.control.check(); row = dict(item); key = (row[keycol],row[col])
+                if key != source_key:
+                    source_key = key; anchor = row; future = None
+                else:
+                    future = pool.submit(equal_files,anchor,row,self.control,normalized)
+                pending.append((row,future))
+                if len(pending)>=self.options.workers*2: finish()
+            while pending: finish()
         self.db.commit()
 
     def similar(self):
         threshold = self.options.threshold; tolerance = self.options.tolerance
-        for a in self.db.execute('SELECT * FROM files WHERE valid=1 ORDER BY id'):
+        eligible = 'SELECT semantic FROM files WHERE valid=1 GROUP BY semantic HAVING COUNT(*)>1 AND (COUNT(exact_root)<COUNT(*) OR COUNT(DISTINCT exact_root)>1)'
+        for a in self.db.execute('SELECT * FROM files WHERE valid=1 AND semantic IN ('+eligible+') ORDER BY id'):
             self.control.check()
             if not a['name']: continue
             low = math.ceil(a['size'] * (1-tolerance)); high = math.floor(a['size'] / (1-tolerance))
@@ -394,7 +411,9 @@ class Engine:
            (SELECT size,partial FROM files WHERE partial IS NOT NULL GROUP BY size,partial HAVING COUNT(*)>1))''','full')
         self.verify_groups()
         if self.options.mode == 'novel':
-            self.hashes('SELECT * FROM files WHERE valid=1','norm')
+            # Semantic mismatch forbids normalized matches. A singleton cannot contribute
+            # any relation, so decoding it cannot change the result (including legacy names).
+            self.hashes('SELECT * FROM files WHERE valid=1 AND semantic IN (SELECT semantic FROM files WHERE valid=1 GROUP BY semantic HAVING COUNT(*)>1 AND (COUNT(exact_root)<COUNT(*) OR COUNT(DISTINCT exact_root)>1))','norm')
             self.verify_groups(True)
             # Suppress redundant normalized groups whose members all belong to one exact group.
             self.db.execute("DELETE FROM groups WHERE kind='normalized' AND gid IN (SELECT m.gid FROM members m JOIN files f ON f.id=m.fid GROUP BY m.gid HAVING COUNT(DISTINCT f.exact_root)=1 AND COUNT(f.exact_root)=COUNT(*))")

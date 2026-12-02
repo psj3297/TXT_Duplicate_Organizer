@@ -18,3 +18,19 @@ def save_settings(path, data):
     with temporary.open('w',encoding='utf-8') as f:
         json.dump(data,f,ensure_ascii=False,indent=2); f.flush(); os.fsync(f.fileno())
     os.replace(temporary,path)
+
+class InstanceLock:
+    """One app per state directory; released by OS even on abnormal exit."""
+    def __init__(self, directory):
+        import msvcrt
+        self.file = (Path(directory)/'instance.lock').open('a+b')
+        self.file.seek(0)
+        if self.file.read(1) == b'': self.file.write(b'0'); self.file.flush()
+        self.file.seek(0)
+        try: msvcrt.locking(self.file.fileno(),msvcrt.LK_NBLCK,1)
+        except OSError:
+            self.file.close()
+            raise RuntimeError('같은 사용자 데이터 폴더에서 프로그램이 이미 실행 중입니다.')
+
+    def close(self):
+        self.file.close()

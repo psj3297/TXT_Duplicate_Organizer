@@ -76,7 +76,7 @@ def test_corrupt_cache(lab):
     e=scan(lab); assert e.recovered; assert list(lab[1].parent.glob('*.corrupt-*')); e.close()
 
 def test_bad_encoding(lab):
-    put(lab,'bad.txt',b'\xff\xfe\x01'); e=scan(lab)
+    put(lab,'bad.txt',b'\xff\xfe\x01'); put(lab,'other.txt',b'valid'); e=scan(lab)
     assert e.metrics['errors']==1; assert not groups(e,'normalized'); e.close()
 
 def test_hardlink(lab):
@@ -192,3 +192,36 @@ def test_settings_corruption_and_atomic_save(tmp_path):
     from organizer_v2.storage import load_settings,save_settings
     p=tmp_path/'settings.json';p.write_text('{bad');assert load_settings(p)=={}
     save_settings(p,{'한글':1});assert load_settings(p)=={'한글':1}
+
+def test_two_tb_sparse_metadata(lab):
+    if os.name!='nt':pytest.skip('Windows sparse-file test')
+    import ctypes,msvcrt
+    from ctypes import wintypes
+    path=lab[0]/'large-sparse.bin'
+    with path.open('wb') as f:
+        returned=wintypes.DWORD()
+        ioctl=ctypes.WinDLL('kernel32',use_last_error=True).DeviceIoControl
+        ioctl.argtypes=[wintypes.HANDLE,wintypes.DWORD,ctypes.c_void_p,wintypes.DWORD,ctypes.c_void_p,wintypes.DWORD,ctypes.POINTER(wintypes.DWORD),ctypes.c_void_p]
+        if not ioctl(msvcrt.get_osfhandle(f.fileno()),0x900C4,None,0,None,0,ctypes.byref(returned),None):
+            pytest.skip('Sparse files unsupported')
+        f.seek(2*1024**4);f.write(b'\0')
+    e=scan(lab,Options(mode='all'));assert e.metrics['total']==1
+    assert e.db.execute('SELECT size FROM files').fetchone()[0]==2*1024**4+1
+    assert e.metrics['logical_read_bytes']==0;e.close()
+
+def test_safe_similarity_bounds_match_exhaustive():
+    import difflib,random
+    random.seed(42)
+    for _ in range(1000):
+        a=''.join(random.choices('abcdef가나다',k=random.randrange(1,30)))
+        b=''.join(random.choices('abcdef가나다',k=random.randrange(1,30)))
+        matcher=difflib.SequenceMatcher(None,a,b)
+        assert matcher.ratio()<=matcher.quick_ratio()+1e-12
+        assert matcher.ratio()<=2*min(len(a),len(b))/(len(a)+len(b))+1e-12
+
+def test_single_exact_class_skips_redundant_name_pairs(lab):
+    for i in range(100):put(lab,f'{i}/story.txt','same text')
+    e=scan(lab,Options(workers=4))
+    assert len(groups(e,'exact'))==1
+    assert not e.db.execute("SELECT 1 FROM cache WHERE kind='norm'").fetchone()
+    assert not groups(e,'name');e.close()

@@ -12,6 +12,8 @@ def main():
     args = parser.parse_args()
     import tkinter as tk
     from organizer_v2.gui import App
+    from organizer_v2.storage import data_dir, InstanceLock
+    lock = InstanceLock(data_dir())
     started = time.perf_counter()
     root = tk.Tk()
     if args.smoke_test: root.withdraw()
@@ -19,10 +21,30 @@ def main():
     if args.smoke_test:
         def finish():
             root.update_idletasks()
-            Path(args.smoke_test).write_text(json.dumps({'version':'2.0.0','tk':root.tk.call('info','patchlevel'),'ready_seconds':time.perf_counter()-started,'frozen':bool(getattr(sys,'frozen',False))}),encoding='utf-8')
+            ready = time.perf_counter()-started
+            from organizer_v2.engine import Engine
+            from organizer_v2.safety import Deleter
+            from send2trash.win.modern import send2trash
+            import tempfile
+            import win32file
+            folder = Path(tempfile.mkdtemp(prefix='smoke-',dir=data_dir()))
+            source = folder/'generated';source.mkdir()
+            content = '생성한 소설 테스트입니다.\n둘째 줄입니다.\n'
+            for name,encoding in [('a.txt','utf-8'),('b.txt','utf-8'),('c.txt','cp949')]:
+                (source/name).write_bytes(content.encode(encoding))
+            engine = Engine(folder/'cache.db')
+            try:
+                result = engine.scan([str(source)])
+                assert result['total']==3 and result['groups']==2
+                deletion = Deleter(engine,folder/'history.jsonl').execute()
+                assert deletion['validated']==1
+                assert win32file.GetVolumePathName(str(source))
+            finally: engine.close()
+            Path(args.smoke_test).write_text(json.dumps({'version':'2.0.0','tk':root.tk.call('info','patchlevel'),'ready_seconds':ready,'frozen':bool(getattr(sys,'frozen',False)),'scan':result,'dry_run':deletion,'recycle_backend_import':True}),encoding='utf-8')
             app.close()
         root.after(700,finish)
-    root.mainloop()
+    try: root.mainloop()
+    finally: lock.close()
 
 if __name__ == '__main__':
     try: main()

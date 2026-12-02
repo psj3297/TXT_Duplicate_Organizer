@@ -1,5 +1,6 @@
 from __future__ import annotations
 import csv
+from concurrent.futures import ThreadPoolExecutor
 import difflib
 import json
 import os
@@ -50,6 +51,8 @@ class App:
         self.events = queue.Queue(); self.control = Control(); self.busy = False; self.closing = False
         self.page = 0; self.rows = {}; self.order = 'gid'; self.descending = False
         self.view_token = 0; self.filter_job = None; self.scan_progress = None
+        self.view_pool = ThreadPoolExecutor(max_workers=1,thread_name_prefix='result-view')
+        self.view_future = None
         root.title('TXT 파일 중복 정리기 Pro v2.0.0'); root.geometry('1500x870'); root.minsize(1100,700)
         self.mode = tk.StringVar(value=self.settings.get('mode','TXT 소설'))
         self.extensions = tk.StringVar(value=self.settings.get('extensions','.txt'))
@@ -170,19 +173,35 @@ class App:
         try:
             if not roots or not all(os.path.isdir(p) for p in roots): raise ValueError('유효한 폴더를 추가하세요.')
             threads = int(self.workers.get())
+            automatic = threads == 0
             if not threads:
                 profiles = self.settings.get('profiles',{})
-                threads = min(profiles.get(p,{}).get('workers',1) for p in roots)
+                threads = min(profiles.get(p+'|'+self.storage.get(),{}).get('workers',1) for p in roots)
             options = Options(MODES[self.mode.get()],self.extensions.get(),float(self.threshold.get())/100,float(self.tolerance.get())/100,threads)
             options.validate(); self.save()
         except (ValueError,KeyError) as exc:
             messagebox.showerror('설정',str(exc)); return
+        self.view_token += 1
         self.control = Control(); self.page = 0; self.status.set(f'준비 중 · {threads}개 스레드')
         def work():
+            measured = {}
+            if automatic:
+                profiles = self.settings.get('profiles',{})
+                for folder in roots:
+                    key = folder+'|'+self.settings.get('storage','자동')
+                    if key not in profiles:
+                        try: measured[key] = calibrate(folder,self.control)
+                        except ValueError as exc:
+                            measured[key] = {'workers':1,'measurements':[],'note':str(exc)+'; 보수적 1개 사용'}
+                available = {**profiles,**measured}
+                options.workers = min(available[p+'|'+self.settings.get('storage','자동')]['workers'] for p in roots)
             engine = Engine(self.database,options,self.control,lambda p:setattr(self,'scan_progress',p))
-            try: return engine.scan(roots)
+            try:
+                result = engine.scan(roots); result['measured_profiles'] = measured
+                return result
             finally: engine.close()
         def done(result):
+            self.settings.setdefault('profiles',{}).update(result.pop('measured_profiles',{})); self.save()
             self.status.set(f"완료 · {result['total']:,}개 · {result['groups']:,}그룹 · {result['seconds']:.2f}초 · 오류 {result['errors']}개 · 완전 중복만 자동 선택")
             self.load_page()
         self.task(work,done)
@@ -206,6 +225,7 @@ class App:
         def work():
             try:
                 with connect(self.database) as db:
+                    db.set_progress_handler(lambda: int(token != self.view_token),1000)
                     where = self.condition() + ' AND f.valid=1'
                     base = ' FROM members m JOIN groups g USING(gid) JOIN files f ON f.id=m.fid WHERE ' + where
                     params = (kind,kind,query)
@@ -215,8 +235,10 @@ class App:
                     selected = db.execute('SELECT COUNT(*) FROM selected').fetchone()[0]
                     hidden = db.execute('SELECT COUNT(*) FROM selected s WHERE NOT EXISTS(SELECT 1'+base+' AND f.id=s.fid)',params).fetchone()[0]
                 self.events.put(('page',(token,rows,count,selected,hidden)))
-            except Exception as exc: self.events.put(('error',str(exc)))
-        threading.Thread(target=work,daemon=True).start()
+            except Exception as exc:
+                if token == self.view_token: self.events.put(('error',str(exc)))
+        if self.view_future: self.view_future.cancel()
+        self.view_future = self.view_pool.submit(work)
 
     def render(self,rows,count,selected,hidden):
         start = time.perf_counter()
@@ -382,12 +404,14 @@ class App:
         folder = folders[self.folders.curselection()[0]] if self.folders.curselection() else folders[0]
         self.control = Control()
         def done(result):
-            self.settings.setdefault('profiles',{})[folder] = result; self.save()
+            self.settings.setdefault('profiles',{})[folder+'|'+self.storage.get()] = result; self.save()
             self.status.set(f"이 폴더 실측 선택: {result['workers']}개 스레드 · OS 캐시 영향 포함")
         self.task(lambda:calibrate(folder,self.control),done)
 
     def close(self):
         self.save()
+        self.view_token += 1
+        self.view_pool.shutdown(wait=False,cancel_futures=True)
         if self.busy:
             self.closing = True; self.control.cancel(); self.status.set('작업을 안전하게 종료하는 중...')
         else: self.root.destroy()
